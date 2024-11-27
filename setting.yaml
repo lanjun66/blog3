@@ -1,3 +1,28 @@
 system:
   ip:
   port: 8080
+  env : dev
+
+log:
+  app: lanjun_server
+  dir: logs
+
+db:
+  username: root
+  password: root
+  host: 127.0.0.1
+  port: 3307
+  dbname: lanjun_blog
+  debug: false
+  source: mysql
+  timeout: 10s
+
+db1:
+  username: root
+  password: root
+  host: 127.0.0.1
+  port: 3307
+  dbname: lanjun_blog
+  debug: false
+  source: mysql
+  timeout: 10s

@@ -4,28 +4,23 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"os"
+	"server/conf"
+	"server/flags"
 )
 
-var configPath = "setting.yaml"
-
-type System struct {
-	Ip   string `yaml:"ip"`
-	Port int    `yaml:"port"`
-}
-type Config struct {
-	System System `yaml:"system"`
-}
+// var configPath = "setting.yaml"
 
 // ReadConf读取yaml配置文件
-func ReadConf() {
-	confData, err := os.ReadFile(configPath)
+func ReadConf() (c *conf.Config) {
+	confData, err := os.ReadFile(flags.FlagOptions.File)
 	if err != nil {
 		panic(err)
 	}
-	var config Config
-	err = yaml.Unmarshal(confData, &config)
+	c = new(conf.Config)
+	err = yaml.Unmarshal(confData, c)
 	if err != nil {
 		panic(fmt.Sprintf("yaml配置文件格式错误%s", err))
 	}
-	fmt.Println(config)
+	fmt.Printf("读取配置文件%s 成功\n", flags.FlagOptions.File)
+	return
 }
