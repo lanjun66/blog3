@@ -1,5 +1,7 @@
 package models
 
+import "time"
+
 type Article struct {
 	Models
 	Title        string   `gorm:"type:varchar(32);not null" json:"title"` // 标题
@@ -16,4 +18,14 @@ type Article struct {
 	CollectCount int      `gorm:"default:0" json:"collectCount"`          // 收藏数量
 	OpenComment  bool     `gorm:"default:true" json:"openComment"`        // 是否开启评论
 	Status       int8     `gorm:"default:0" json:"status"`                // 状态（0-草稿，1-审核中，2-已发布等）
+}
+
+// 文章点赞表
+
+type ArticleDigg struct {
+	UserID    uint      `gorm:"uniqueIndex:idx_name" json:"userID"`
+	User      User      `gorm:"foreignKey:UserID" json:"-"` // 用户信息，外键
+	ArticleID uint      `gorm:"uniqueIndex:idx_name" json:"articleID"`
+	Article   Article   `gorm:"foreignKey:ArticleID" json:"-"` // 文章信息，外键
+	CreateAt  time.Time `json:"createAt"`                      // 点赞的时间
 }

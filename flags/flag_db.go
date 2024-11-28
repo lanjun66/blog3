@@ -12,6 +12,8 @@ func FlagDB() {
 		&models.User{},
 		&models.UserConf{},
 		&models.Article{},
+		&models.ArticleDigg{},
+		&models.Category{},
 	)
 	if err != nil {
 		logrus.Errorf("数据库迁移失败 %v", err)
