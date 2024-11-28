@@ -13,4 +13,5 @@ func main() {
 	core.InitLogrus()
 	// 连接数据库
 	global.DB = core.InitDB()
+	flags.Run()
 }

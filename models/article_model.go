@@ -1,0 +1,19 @@
+package models
+
+type Article struct {
+	Models
+	Title        string   `gorm:"type:varchar(32);not null" json:"title"` // 标题
+	Abstract     string   `gorm:"type:varchar(256)" json:"abstract"`      // 摘要
+	Content      string   `gorm:"type:longtext;not null" json:"content"`  // 正文内容
+	CategoryID   uint     `gorm:"not null" json:"categoryID"`             // 分类ID
+	Tags         []string `gorm:"type:json;serializer:json" json:"tags"`  // 标签列表，序列化为JSON
+	Cover        string   `gorm:"type:varchar(256)" json:"cover"`         // 封面地址
+	UserID       uint     `gorm:"not null" json:"userID"`                 // 用户ID
+	User         User     `gorm:"foreignKey:UserID" json:"-"`             // 用户信息，外键
+	LookCount    int      `gorm:"default:0" json:"lookCount"`             // 观看数量
+	DiggCount    int      `gorm:"default:0" json:"diggCount"`             // 点赞数量
+	CommentCount int      `gorm:"default:0" json:"commentCount"`          // 评论数量
+	CollectCount int      `gorm:"default:0" json:"collectCount"`          // 收藏数量
+	OpenComment  bool     `gorm:"default:true" json:"openComment"`        // 是否开启评论
+	Status       int8     `gorm:"default:0" json:"status"`                // 状态（0-草稿，1-审核中，2-已发布等）
+}

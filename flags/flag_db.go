@@ -1,0 +1,21 @@
+package flags
+
+import (
+	"github.com/sirupsen/logrus"
+	"server/global"
+	"server/models"
+)
+
+// FlagDB 进行数据库迁移
+func FlagDB() {
+	err := global.DB.AutoMigrate(
+		&models.User{},
+		&models.UserConf{},
+		&models.Article{},
+	)
+	if err != nil {
+		logrus.Errorf("数据库迁移失败 %v", err)
+		return
+	}
+	logrus.Infof("数据库迁移成功")
+}
