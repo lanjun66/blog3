@@ -1,0 +1,25 @@
+// models/collect.go
+package models
+
+import "time"
+
+// Collect 收藏夹
+type Collect struct {
+	Models
+	Title        string `gorm:"size:32" json:"title"`
+	Abstract     string `gorm:"size:256" json:"abstract"`
+	Cover        string `gorm:"size:256" json:"cover"`
+	ArticleCount int    `json:"articleCount"`
+	UserID       uint   `gorm:"not null" json:"userID"` // 用户ID
+	User         User   `gorm:"foreignKey:UserID" json:"-"`
+}
+
+type UserArticleCollect struct {
+	UserID    uint      `gorm:"uniqueIndex:idx_name" json:"userID"`
+	User      User      `gorm:"foreignKey:UserID" json:"-"`
+	ArticleID uint      `gorm:"uniqueIndex:idx_name" json:"articleID"`
+	Article   Article   `gorm:"foreignKey:ArticleID" json:"-"`
+	CollectID uint      `gorm:"uniqueIndex:idx_name" json:"collectID"` // 收藏夹id
+	Collect   Collect   `gorm:"foreignKey:CollectID" json:"-"`         // 属于哪一个收藏夹
+	CreateAt  time.Time `json:"createAt"`                              // 收藏时间
+}
