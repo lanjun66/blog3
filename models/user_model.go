@@ -13,6 +13,7 @@ type User struct {
 	OpenID         string `gorm:"size:64" json:"openID"` // 第三方登录的唯一ID
 	CodeAge        int    `json:"codeAge"`
 	RegisterSource int8   `json:"registerSource"` // 注册来源
+	Role           int8   `json:"role"`           // 1 管理员 2 普通用户 3 访客
 
 }
 

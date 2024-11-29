@@ -14,6 +14,7 @@ type Collect struct {
 	User         User   `gorm:"foreignKey:UserID" json:"-"`
 }
 
+// 文章收藏表
 type UserArticleCollect struct {
 	UserID    uint      `gorm:"uniqueIndex:idx_name" json:"userID"`
 	User      User      `gorm:"foreignKey:UserID" json:"-"`
