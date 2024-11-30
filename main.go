@@ -4,6 +4,7 @@ import (
 	"server/core"
 	"server/flags"
 	"server/global"
+	"server/router"
 )
 
 func main() {
@@ -14,4 +15,6 @@ func main() {
 	// 连接数据库
 	global.DB = core.InitDB()
 	flags.Run()
+	// 启动路由
+	router.Run()
 }
