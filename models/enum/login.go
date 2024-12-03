@@ -12,7 +12,28 @@ const (
 type LoginType int8
 
 const (
-	PsdLoginType LoginType = iota + 1
+	PwdLoginType LoginType = iota + 1
 	QQLoginType
 	EmailLoginType
 )
+
+type LogLevelType int8
+
+const (
+	LogInfoLevel LogLevelType = iota + 1
+	LogWarnLevel
+	LogErrorLevel
+)
+
+func (l LogLevelType) String() string {
+	switch l {
+	case LogInfoLevel:
+		return "Info"
+	case LogWarnLevel:
+		return "Warn"
+	case LogErrorLevel:
+		return "Error"
+	default:
+		return ""
+	}
+}
