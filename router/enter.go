@@ -8,7 +8,9 @@ import (
 )
 
 func Run() {
+	gin.SetMode(global.Config.System.GinMode)
 	r := gin.Default()
+	r.Static("/upload", "upload")
 	nr := r.Group("/api")
 	// 使用中间件
 	nr.Use(middleware.LogMiddleware)
