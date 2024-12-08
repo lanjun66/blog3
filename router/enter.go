@@ -15,6 +15,7 @@ func Run() {
 	// 使用中间件
 	nr.Use(middleware.LogMiddleware)
 	SiteRouter(nr)
+	LogRouter(nr)
 	addr := global.Config.System.Address()
 	r.Run(addr)
 }

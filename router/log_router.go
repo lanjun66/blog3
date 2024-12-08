@@ -1,0 +1,12 @@
+// router/log_router.go
+package router
+
+import (
+	"github.com/gin-gonic/gin"
+	"server/api"
+)
+
+func LogRouter(r *gin.RouterGroup) {
+	app := api.APP.LogApi
+	r.GET("logs", app.LogListView)
+}
