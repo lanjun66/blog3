@@ -91,11 +91,6 @@ func (ac *ActionLog) SetTitle(title string) {
 	ac.title = title
 }
 
-// SetLevel设置操作日志级别 Info Warn Error
-func (ac *ActionLog) SetLevel(level enum.LogLevelType) {
-	ac.level = level
-}
-
 func (ac *ActionLog) SetLink(label string, href string) {
 	ac.itemList = append(ac.itemList, fmt.Sprintf("<div class=\"log_item link\"><div class=\"log_item_label\">%s</div><div class=\"log_item_content\"><a href=\"%s\" target=\"_blank\">%s</a></div></div>",
 		label, href, href))
@@ -104,6 +99,11 @@ func (ac *ActionLog) SetLink(label string, href string) {
 func (ac *ActionLog) SetImage(src string) {
 	ac.itemList = append(ac.itemList, fmt.Sprintf("<div class=\"log_image\"><img src=\"%s\" alt=\"\"></div>",
 		src))
+}
+
+// SetLevel设置操作日志级别 Info Warn Error
+func (ac *ActionLog) SetLevel(level enum.LogLevelType) {
+	ac.level = level
 }
 
 func (ac *ActionLog) SetItem(label string, value any, logLevelType enum.LogLevelType) {

@@ -2,55 +2,41 @@
 package site_api
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
-	"server/models/enum"
-	"server/service/log_service"
-	"time"
+	"server/common/res"
 )
 
 type SiteApi struct {
 }
 
+// SiteInfoView 处理一个获取站点信息的接口请求：
+// 记录登录成功和失败的日志行为
 func (SiteApi) SiteInfoView(c *gin.Context) {
-	fmt.Println("I am SiteApi")
-	log_service.NewLoginSuccess(c, enum.PwdLoginType)
-	log_service.NewLoginFail(c, enum.PwdLoginType, "用户不存在", "lanjun", "123")
-	c.JSON(200, gin.H{
-		"msg": "站点信息",
-	})
+	//log_service.NewLoginSuccess(c, enum.PwdLoginType)
+	//log_service.NewLoginFail(c, enum.PwdLoginType, "用户不存在", "lanjun", "123")
+	res.OkWithData("xx", c)
 	return
 }
 
+// SiteUpdateRequest结构体，用于表示站点更新请求的参数。
+// Name 字段：
+// json:"name"：定义了 JSON 的字段名称为 name。
+// binding:"required"：表示该字段是必填项。如果请求体中没有 name 字段，Gin 会进行校验并返回绑定错误。
+
 type SiteUpdateRequest struct {
 	Name string `json:"name" binding:"required"`
+	Age  int    `json:"age" binding:"required" label:"年龄"`
 }
 
+// SiteUpdateView 处理站点更新请求时，提供详细的日志信息，方便调试、排查问题并返回响应。
 func (SiteApi) SiteUpdateView(c *gin.Context) {
-	log := log_service.GetLog(c)
-	log.ShowRequest()
-	log.ShowRequestHeader()
-	log.ShowResponseHeader()
-	log.ShowResponse()
-	log.SetTitle("更新站点")
-	log.SetItemInfo("请求时间", time.Now())
-	log.SetImage("/xxx/xxx")
-	log.SetLink("yaml学习地址", "https://www.baidu.com/")
-
+	//log := log_service.GetLog(c)
 	var cr SiteUpdateRequest
 	if err := c.ShouldBind(&cr); err != nil {
-		log.SetError("参数绑定失败", err)
+		res.FailWithError(err, c)
+		return
 	}
-	log.SetItemInfo("结构体", cr)
-	log.SetItemInfo("切片1", []int{5, 2, 3})
-	log.SetItemInfo("切片2", []string{"a", "b", "c", "d"})
-	log.SetItemInfo("数字", 123)
-	log.SetItemInfo("字符串", "nihao")
 	//id := log.Save()
-	c.JSON(200, gin.H{
-		"code": 0,
-		"msg":  "success",
-		"data": 1,
-	})
+	res.OkWithData("更新成功", c)
 	return
 }
