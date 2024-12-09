@@ -73,11 +73,19 @@ func OkWithMsg(msg string, c *gin.Context) {
 	}.Json(c)
 }
 
-func FailWithMsg(data any, c *gin.Context) {
+func FailWithMsg(msg string, c *gin.Context) {
 	Response{
-		Code: FailServiceCode,
-		Data: data,
-		Msg:  FailServiceCode.String(),
+		Code: FailValidCode,
+		Data: empty,
+		Msg:  msg,
+	}.Json(c)
+}
+
+func FailWithCode(code Code, c *gin.Context) {
+	Response{
+		Code: code,
+		Data: empty,
+		Msg:  code.String(),
 	}.Json(c)
 }
 

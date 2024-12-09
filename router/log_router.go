@@ -9,4 +9,6 @@ import (
 func LogRouter(r *gin.RouterGroup) {
 	app := api.APP.LogApi
 	r.GET("logs", app.LogListView)
+	r.GET("logs/:id", app.LogReadView)
+	r.DELETE("logs", app.LogRemoveView)
 }

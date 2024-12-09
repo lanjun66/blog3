@@ -2,20 +2,21 @@
 package log_api
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
+	"server/common"
 	"server/common/res"
 	"server/global"
 	"server/models"
 	"server/models/enum"
+	"server/service/log_service"
 )
 
 type LogApi struct {
 }
 
 type LogListRequest struct {
-	Limit       int               `form:"limit"`
-	Page        int               `form:"page"`
-	Key         string            `form:"key"`
+	common.PageInfo
 	LogType     enum.LogType      `form:"logType"` // 日志类型 1 2 3
 	Level       enum.LogLevelType `form:"level"`   // 日志级别 1 2 3
 	UserID      uint              `form:"userID"`  // 用户id
@@ -37,30 +38,23 @@ func (LogApi) LogListView(c *gin.Context) {
 		res.FailWithError(err, c)
 		return
 	}
-	var list []models.Log
-	// 验证并设置默认分页值
-	if cr.Page > 20 {
-		cr.Page = 1
-	}
-	if cr.Page <= 0 {
-		cr.Page = 1
-	}
-	if cr.Limit == 0 || cr.Limit > 100 {
-		cr.Limit = 10
-	}
-	offset := (cr.Page - 1) * cr.Limit
-	model := models.Log{
+	list, count, err := common.ListQuery(models.Log{
 		LogType:     cr.LogType,
 		Level:       cr.Level,
 		UserID:      cr.UserID,
 		IP:          cr.IP,
 		ServiceName: cr.ServiceName,
 		LoginStatus: cr.LoginStatus,
+	}, common.Options{
+		PageInfo:     cr.PageInfo,
+		Likes:        []string{"title"},
+		Preloads:     []string{"User"},
+		DefaultOrder: "created_at desc",
+	})
+	if err != nil {
+		res.FailWithError(err, c)
 	}
-	like := global.DB.Where("title like ?", "%"+cr.Key+"%")
-	global.DB.Preload("User").Debug().Where(like).Where(model).Offset(offset).Limit(cr.Limit).Find(&list)
-	var count int64
-	global.DB.Debug().Where(like).Where(model).Model(&models.Log{}).Count(&count)
+
 	var _list = make([]LogListResponse, 0)
 	for _, log := range list {
 		_list = append(_list, LogListResponse{
@@ -71,4 +65,41 @@ func (LogApi) LogListView(c *gin.Context) {
 	}
 	res.OkWithList(_list, int(count), c)
 	return
+}
+
+func (LogApi) LogReadView(c *gin.Context) {
+	var cr models.IDRequest
+	if err := c.ShouldBindUri(&cr); err != nil {
+		res.FailWithError(err, c)
+		return
+	}
+
+	//fmt.Printf("Received ID: %d\n", cr.ID)
+	var log models.Log
+	if err := global.DB.Take(&log, cr.ID).Error; err != nil {
+		res.FailWithMsg("日志不存在", c)
+		return
+	}
+	if !log.IsRead {
+		global.DB.Model(&log).Update("is_read", true)
+	}
+	res.OkWithMsg("日志读取成功", c)
+}
+
+func (LogApi) LogRemoveView(c *gin.Context) {
+	var cr models.RemoveRequest
+	if err := c.ShouldBindJSON(&cr); err != nil {
+		res.FailWithError(err, c)
+		return
+	}
+	log := log_service.GetLog(c)
+	log.ShowRequest()
+	log.ShowResponse()
+	var logList []models.Log
+	global.DB.Find(&logList, "id in ? ", cr.IDList)
+	if len(logList) > 0 {
+		global.DB.Delete(&logList)
+	}
+	msg := fmt.Sprintf("日志删除成功，共删除%d条", len(logList))
+	res.OkWithMsg(msg, c)
 }
