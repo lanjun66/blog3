@@ -1,19 +1,22 @@
 package models
 
-import "time"
+import (
+	"server/models/enum"
+	"time"
+)
 
 type User struct {
 	Models
-	Username       string `gorm:"size:32" json:"username"`
-	Nickname       string `gorm:"size:32" json:"nickname"`
-	Password       string `gorm:"size:64" json:"password"`
-	Abstract       string `gorm:"size:256" json:"abstract"`
-	Avatar         string `gorm:"size:256" json:"avatar"` // 头像
-	Email          string `gorm:"size:256" json:"email"`
-	OpenID         string `gorm:"size:64" json:"openID"` // 第三方登录的唯一ID
-	CodeAge        int    `json:"codeAge"`
-	RegisterSource int8   `json:"registerSource"` // 注册来源
-	Role           int8   `json:"role"`           // 1 管理员 2 普通用户 3 访客
+	Username       string        `gorm:"size:32" json:"username"`
+	Nickname       string        `gorm:"size:32" json:"nickname"`
+	Password       string        `gorm:"size:64" json:"password"`
+	Abstract       string        `gorm:"size:256" json:"abstract"`
+	Avatar         string        `gorm:"size:256" json:"avatar"` // 头像
+	Email          string        `gorm:"size:256" json:"email"`
+	OpenID         string        `gorm:"size:64" json:"openID"` // 第三方登录的唯一ID
+	CodeAge        int           `json:"codeAge"`
+	RegisterSource int8          `json:"registerSource"` // 注册来源
+	Role           enum.RoleType `json:"role"`           // 1 管理员 2 普通用户 3 访客
 
 }
 

@@ -18,7 +18,7 @@ func main() {
 	global.Redis = core.InitRedis()
 
 	token, err := jwts.GetToken(jwts.Claims{
-		UserID: 2,
+		UserID: 1,
 		Role:   1,
 	})
 	fmt.Println(token, err)

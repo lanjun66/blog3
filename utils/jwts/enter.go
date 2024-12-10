@@ -6,14 +6,15 @@ import (
 	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
 	"server/global"
+	"server/models/enum"
 	"strings"
 	"time"
 )
 
 type Claims struct {
-	UserID   uint   `json:"userID"`
-	Role     int8   `json:"role"`
-	Username string `json:"username"`
+	UserID   uint          `json:"userID"`
+	Role     enum.RoleType `json:"role"`
+	Username string        `json:"username"`
 }
 
 type MyClaims struct {
