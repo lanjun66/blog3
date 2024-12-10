@@ -8,6 +8,10 @@ log:
   app: lanjun_server
   dir: logs
 
+jwt:
+   expire: 3
+   issuer: lanjun
+   secret: 黑夜如幕，星光灿烂
 db:
   username: root
   password: root

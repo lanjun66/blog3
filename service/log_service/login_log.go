@@ -2,12 +2,12 @@
 package log_service
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"server/core"
 	"server/global"
 	"server/models"
 	"server/models/enum"
+	"server/utils/jwts"
 )
 
 // NewLoginSuccess 登录成功日志记录
@@ -15,11 +15,14 @@ func NewLoginSuccess(c *gin.Context, loginType enum.LoginType) {
 	// 获取用户ip 地址
 	ip := c.ClientIP()
 	addr := core.GetIpAddr(ip)
-	token := c.GetHeader("token")
-	fmt.Println(token)
-	// Todo:通过JWT 获取用户id
-	userID := uint(1)
+	claims, err := jwts.ParseTokenByGin(c)
+	userID := uint(0)
 	userName := ""
+	if err == nil && claims != nil {
+		userID = claims.UserID
+		userName = claims.Username
+	}
+
 	global.DB.Create(&models.Log{
 		LogType:     enum.LoginLogType,
 		Title:       "用户登录成功",
