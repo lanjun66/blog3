@@ -15,7 +15,7 @@ func main() {
 	global.Config = core.ReadConf()
 	token, err := jwts.GetToken(jwts.Claims{
 		UserID: 1,
-		Role:   2,
+		Role:   1,
 	})
 	fmt.Println(token, err)
 	//cls, err := jwts.ParseToken("xx")

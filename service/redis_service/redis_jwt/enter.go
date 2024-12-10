@@ -3,6 +3,7 @@ package redis_jwt
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 	"server/global"
 	"server/utils/jwts"
@@ -19,6 +20,17 @@ const (
 
 func (b BlackType) String() string {
 	return fmt.Sprintf("%d", b)
+}
+func (b BlackType) Msg() string {
+	switch b {
+	case UserBlackType:
+		return "已注销"
+	case AdminBlackType:
+		return "禁止登录"
+	case DeviceBlackType:
+		return "设备下线"
+	}
+	return "已注销"
 }
 
 func ParseBlackType(s string) BlackType {
@@ -55,4 +67,12 @@ func HasTokenBlack(token string) (blk BlackType, ok bool) {
 	}
 	blk = ParseBlackType(value)
 	return blk, true
+}
+
+func HasTokenBlackByGin(c *gin.Context) (blk BlackType, ok bool) {
+	token := c.GetHeader("token")
+	if token == "" {
+		token = c.Query("token")
+	}
+	return HasTokenBlack(token)
 }
