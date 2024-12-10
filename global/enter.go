@@ -1,6 +1,7 @@
 package global
 
 import (
+	"github.com/go-redis/redis"
 	"gorm.io/gorm"
 	"server/conf"
 )
@@ -8,4 +9,5 @@ import (
 var (
 	Config *conf.Config
 	DB     *gorm.DB
+	Redis  *redis.Client
 )

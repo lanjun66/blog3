@@ -14,6 +14,7 @@ func main() {
 	core.InitLogrus()
 	// 连接数据库
 	global.DB = core.InitDB()
+	global.Redis = core.InitRedis()
 	flags.Run()
 	// 启动路由
 	router.Run()
