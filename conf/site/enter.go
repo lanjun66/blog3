@@ -1,0 +1,46 @@
+// conf/site/enter.go
+package site
+
+type SiteInfo struct {
+	Title string `yaml:"title" json:"title"`
+	Logo  string `yaml:"logo" json:"logo"`
+	Beian string `yaml:"beian" json:"beian"`
+	Mode  int8   `yaml:"mode" json:"mode"` // 1 社区模式 2 博客模式
+}
+
+type Project struct {
+	Title   string `yaml:"title" json:"title"`
+	Logo    string `yaml:"logo" json:"logo"`
+	WebPath string `yaml:"webPath" json:"webPath"`
+}
+
+type Seo struct {
+	keywords    string `yaml:"keywords" json:"keywords"`
+	Description string `yaml:"description" json:"description"`
+}
+
+type About struct {
+	SiteData string `yaml:"siteData" json:"siteData"` // 年月日
+	QQ       string `yaml:"qq" json:"qq"`
+	Wechat   string `yaml:"wechat" json:"wechat"`
+	Github   string `yaml:"github" json:"github"`
+	Gitee    string `yaml:"gitee" json:"gitee"`
+	Bilibili string `yaml:"bilibili" json:"bilibili"`
+}
+
+type Login struct {
+	QQLogin      bool `yaml:"qqLogin" json:"qqLogin"`
+	UserPwdLogin bool `yaml:"userPwdLogin" json:"userPwdLogin"`
+	EmailLogin   bool `yaml:"emailLogin" json:"emailLogin"`
+	Captcha      bool `yaml:"captcha" json:"captcha"`
+}
+type ComponentInfo struct {
+	Title  string `yaml:"title" json:"title"`
+	Enable bool   `yaml:"enable" json:"enable"`
+}
+type IndexRight struct {
+	List []ComponentInfo `yaml:"list" json:"list"`
+}
+type Article struct {
+	NoExamine bool `yaml:"noExamine" json:"noExamine"` // 文章，免审核
+}
