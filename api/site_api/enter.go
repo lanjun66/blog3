@@ -15,6 +15,10 @@ type SiteInfoRequest struct {
 	Name string `uri:"name"`
 }
 
+func (SiteApi) SiteInfoQQView(c *gin.Context) {
+	res.OkWithData(global.Config.QQ.Url(), c)
+}
+
 // SiteInfoView 处理一个获取站点信息的接口请求：
 // 记录登录成功和失败的日志行为
 func (SiteApi) SiteInfoView(c *gin.Context) {
@@ -26,6 +30,7 @@ func (SiteApi) SiteInfoView(c *gin.Context) {
 		return
 	}
 	if cr.Name == "site" {
+		global.Config.Site.About.Version = global.VERSION
 		res.OkWithData(global.Config.Site, c)
 		return
 	}

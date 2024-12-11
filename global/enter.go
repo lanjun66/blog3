@@ -11,3 +11,7 @@ var (
 	DB     *gorm.DB
 	Redis  *redis.Client
 )
+
+const (
+	VERSION = "3.0.1"
+)
