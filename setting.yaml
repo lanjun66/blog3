@@ -7,6 +7,11 @@ system:
 log:
   app: lanjun_server
   dir: logs
+ai:
+  Enable : false
+  SecretKey : asjhdajdasdnasnd
+  NickName : 蓝骏
+  Avatar: /xxx/xxx
 redis:
   addr: 127.0.0.1:6379
   password:
