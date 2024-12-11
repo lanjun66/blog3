@@ -4,9 +4,15 @@ package site_api
 import (
 	"github.com/gin-gonic/gin"
 	"server/common/res"
+	"server/global"
+	"server/middleware"
 )
 
 type SiteApi struct {
+}
+
+type SiteInfoRequest struct {
+	Name string `uri:"name"`
 }
 
 // SiteInfoView 处理一个获取站点信息的接口请求：
@@ -14,7 +20,36 @@ type SiteApi struct {
 func (SiteApi) SiteInfoView(c *gin.Context) {
 	//log_service.NewLoginSuccess(c, enum.PwdLoginType)
 	//log_service.NewLoginFail(c, enum.PwdLoginType, "用户不存在", "lanjun", "123")
-	res.OkWithData("xx", c)
+	var cr SiteInfoRequest
+	if err := c.ShouldBindUri(&cr); err != nil {
+		res.FailWithError(err, c)
+		return
+	}
+	if cr.Name == "site" {
+		res.OkWithData(global.Config.Site, c)
+		return
+	}
+	// 判断角色是不是管理员
+	middleware.AdminMiddleware(c)
+	_, ok := c.Get("claims")
+	if !ok {
+		return
+	}
+	var data any
+	switch cr.Name {
+	case "email":
+		data = global.Config.Email
+	case "qq":
+		data = global.Config.QQ
+	case "qiNiu":
+		data = global.Config.QiNiu
+	case "ai":
+		data = global.Config.Ai
+	default:
+		res.FailWithMsg("不存在的配置", c)
+	}
+
+	res.OkWithData(data, c)
 	return
 }
 
