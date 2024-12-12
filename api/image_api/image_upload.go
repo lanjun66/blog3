@@ -28,7 +28,8 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 	}
 	// 后缀判断
 	filename := fileHeader.Filename
-	if err = imageSuffix(filename); err != nil {
+	var suffix string
+	if suffix, err = imageSuffix(filename); err != nil {
 		res.FailWithError(err, c)
 		return
 	}
@@ -40,7 +41,7 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 	}
 	byteData, err := ioutil.ReadAll(file)
 	hash := utils.Md5(byteData)
-	filePath := fmt.Sprintf("upload/%s/%s", global.Config.Upload.UploadDir, fileHeader.Filename)
+	filePath := fmt.Sprintf("upload/%s/%s.%s", global.Config.Upload.UploadDir, hash, suffix)
 	// 判断hash是否存在
 	var model models.Image
 	err = global.DB.Take(&model, "hash = ?", hash).Error
@@ -65,15 +66,17 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 	res.Ok(model.WebPath(), "图片上传成功", c)
 }
 
-func imageSuffix(filename string) (err error) {
+func imageSuffix(filename string) (suffix string, err error) {
 	_list := strings.Split(filename, ".")
 	if len(_list) == 1 {
-		return errors.New("错误文件名")
+		err = errors.New("错误文件名")
+		return
 	}
 	// 取最后一个. 即后缀
-	suffix := _list[len(_list)-1]
+	suffix = _list[len(_list)-1]
 	if !utils.InList(suffix, global.Config.Upload.WhiteList) {
-		return errors.New("文件非法")
+		err = errors.New("文件非法")
+		return
 	}
-	return
+	return suffix, nil
 }
