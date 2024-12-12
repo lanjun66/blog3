@@ -1,7 +1,12 @@
 // models/image.go
 package models
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/sirupsen/logrus"
+	"gorm.io/gorm"
+	"os"
+)
 
 type Image struct {
 	Models
@@ -13,4 +18,13 @@ type Image struct {
 
 func (i Image) WebPath() string {
 	return fmt.Sprintf("/" + i.Path)
+}
+
+func (i Image) BeforeDelete(tx *gorm.DB) error {
+
+	err := os.Remove(i.Path)
+	if err != nil {
+		logrus.Warnf("文件删除失败%v", err)
+	}
+	return nil
 }
