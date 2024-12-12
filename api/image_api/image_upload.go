@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
+	"io/ioutil"
 	"server/common/res"
 	"server/global"
+	"server/models"
 	"server/utils"
 	"strings"
 )
@@ -29,10 +32,37 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 		res.FailWithError(err, c)
 		return
 	}
-
-	filePath := fmt.Sprintf("upload/image/%s", fileHeader.Filename)
+	// 文件hash
+	file, err := fileHeader.Open()
+	if err != nil {
+		res.FailWithError(err, c)
+		return
+	}
+	byteData, err := ioutil.ReadAll(file)
+	hash := utils.Md5(byteData)
+	filePath := fmt.Sprintf("upload/%s/%s", global.Config.Upload.UploadDir, fileHeader.Filename)
+	// 判断hash是否存在
+	var model models.Image
+	err = global.DB.Take(&model, "hash = ?", hash).Error
+	if err == nil { // 找到hash
+		logrus.Infof("上传图片重复 %s <==> %s %s", filename, model.Filename, hash)
+		res.Ok(model.WebPath(), "上传成功", c)
+		return
+	}
+	// 入库
+	model = models.Image{
+		Filename: filename,
+		Hash:     hash,
+		Size:     fileHeader.Size,
+		Path:     filePath,
+	}
+	err = global.DB.Create(&model).Error
+	if err != nil {
+		res.FailWithError(err, c)
+		return
+	}
 	c.SaveUploadedFile(fileHeader, filePath)
-	res.Ok("/"+filePath, "图片上传成功", c)
+	res.Ok(model.WebPath(), "图片上传成功", c)
 }
 
 func imageSuffix(filename string) (err error) {

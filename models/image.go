@@ -12,5 +12,5 @@ type Image struct {
 }
 
 func (i Image) WebPath() string {
-	return fmt.Sprintf("/")
+	return fmt.Sprintf("/" + i.Path)
 }
