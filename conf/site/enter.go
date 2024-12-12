@@ -10,12 +10,12 @@ type SiteInfo struct {
 
 type Project struct {
 	Title   string `yaml:"title" json:"title"`
-	Logo    string `yaml:"logo" json:"logo"`
+	Icon    string `yaml:"icon" json:"icon"`
 	WebPath string `yaml:"webPath" json:"webPath"`
 }
 
 type Seo struct {
-	keywords    string `yaml:"keywords" json:"keywords"`
+	Keywords    string `yaml:"keywords" json:"keywords"`
 	Description string `yaml:"description" json:"description"`
 }
 

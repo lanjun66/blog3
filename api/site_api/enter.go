@@ -2,7 +2,12 @@
 package site_api
 
 import (
+	"fmt"
+	"github.com/PuerkitoBio/goquery"
 	"github.com/gin-gonic/gin"
+	"github.com/pkg/errors"
+	"github.com/sirupsen/logrus"
+	"os"
 	"server/common/res"
 	"server/conf"
 	"server/core"
@@ -156,5 +161,59 @@ func (SiteApi) SiteUpdateView(c *gin.Context) {
 }
 
 func UpdateSite(site conf.Site) error {
+	if site.Project.Icon == "" && site.Project.Title == "" && site.Project.WebPath == "" &&
+		site.Seo.Keywords == "" && site.Seo.Description == "" {
+		return nil
+	}
+	if site.Project.WebPath == "" {
+		return errors.New("请配置前端地址")
+	}
+	file, err := os.Open(site.Project.WebPath)
+	if err != nil {
+		return errors.New(fmt.Sprintf("%s 文件不存在", site.Project.WebPath))
+	}
+	doc, err := goquery.NewDocumentFromReader(file)
+	if err != nil {
+		logrus.Errorf("goquery 解析失败 %v", err)
+		return errors.New("文件解析失败")
+	}
+	if site.Project.Title != "" {
+		doc.Find("title").SetText(site.Project.Title)
+	}
+	if site.Project.Icon != "" {
+		selection := doc.Find("link[rel='icon'] ")
+		if selection.Length() > 0 { // 有就修改
+			selection.SetAttr("href", site.Project.Icon)
+		} else { // 没有就创建
+			doc.Find("head").AppendHtml(fmt.Sprintf("<link rel=\"icon\" href=\"/%s\">", site.Project.Icon))
+		}
+	}
+	if site.Seo.Keywords != "" {
+		selection := doc.Find(" meta[name ='keywords'] ")
+		if selection.Length() > 0 {
+			selection.SetAttr("content", site.Seo.Keywords)
+		} else {
+			doc.Find("head").AppendHtml(fmt.Sprintf("<meta name=\"keywords\" content=\"%s\">", site.Seo.Keywords))
+		}
+	}
+	if site.Seo.Description != "" {
+		selection := doc.Find(" meta[name ='description'] ")
+		if selection.Length() > 0 {
+			selection.SetAttr("content", site.Seo.Description)
+		} else {
+			doc.Find("head").AppendHtml(fmt.Sprintf("<meta name=\"description\" content=\"%s\">", site.Seo.Description))
+		}
+	}
+	html, err := doc.Html()
+	if err != nil {
+		logrus.Errorf("生成html失败 %v", err)
+		return errors.New("生成html失败")
+	}
+
+	err = os.WriteFile(site.Project.WebPath, []byte(html), 0666)
+	if err != nil {
+		logrus.Errorf("文件写入失败 %v", err)
+		return errors.New("文件写入失败")
+	}
 	return nil
 }

@@ -34,16 +34,17 @@ redis:
   db: 2
 site:
   siteInfo:
-    title: lanjun
+    title: 蓝骏瞎说
     logo: ""
     beian: ""
-    mode: 2
+    mode: 1
   project:
-    title: ""
-    logo: ""
-    webPath: ""
+    title: 蓝骏瞎说
+    icon: /yyy.png
+    webPath: upload/index.html
   seo:
-    description: ""
+    keywords: 蓝骏
+    description: 蓝骏瞎说
   about:
     siteData: ""
     qq: ""
