@@ -25,7 +25,7 @@ db1:
   source: mysql
   timeout: 10s
 jwt:
-  expire: 3
+  expire: 356
   secret: 黑夜如幕，星光灿烂
   issuer: lanjun
 redis:
@@ -83,14 +83,15 @@ qq:
   appKey: ""
   redirectUrl: https://xxxxxx
 qiNiu:
-  enable: false
-  accessKey: ""
-  secretKey: ""
-  bucket: ""
-  url: ""
-  region: ""
-  prefix: ""
-  size: 0
+  enable: true
+  accessKey: 4xeCBRrfW8Yhi9yBqWqXVvDOiY6tJVA6bI1CD75L
+  secretKey: QlQONGJI4OyJ-5RMfWVgJG18Tqc6FKHTw1DKTG9S
+  bucket: lanjunxiantan
+  uri: http://soesntorg.hn-bkt.clouddn.com
+  region: z2
+  prefix: blog3
+  size: 3
+  expiry: 60
 ai:
   enable: false
   secretKey: ""

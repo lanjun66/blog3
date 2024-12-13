@@ -2,7 +2,6 @@
 package image_api
 
 import (
-	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -11,7 +10,7 @@ import (
 	"server/global"
 	"server/models"
 	"server/utils"
-	"strings"
+	"server/utils/file"
 )
 
 func (ImageApi) ImageUploadView(c *gin.Context) {
@@ -29,7 +28,7 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 	// 后缀判断
 	filename := fileHeader.Filename
 	var suffix string
-	if suffix, err = imageSuffix(filename); err != nil {
+	if suffix, err = file.ImageSuffix(filename); err != nil {
 		res.FailWithError(err, c)
 		return
 	}
@@ -64,19 +63,4 @@ func (ImageApi) ImageUploadView(c *gin.Context) {
 	}
 	c.SaveUploadedFile(fileHeader, filePath)
 	res.Ok(model.WebPath(), "图片上传成功", c)
-}
-
-func imageSuffix(filename string) (suffix string, err error) {
-	_list := strings.Split(filename, ".")
-	if len(_list) == 1 {
-		err = errors.New("错误文件名")
-		return
-	}
-	// 取最后一个. 即后缀
-	suffix = _list[len(_list)-1]
-	if !utils.InList(suffix, global.Config.Upload.WhiteList) {
-		err = errors.New("文件非法")
-		return
-	}
-	return suffix, nil
 }
