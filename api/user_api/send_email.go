@@ -9,6 +9,7 @@ import (
 	"server/global"
 	"server/models"
 	"server/service/email_service"
+	"server/utils/email_store"
 )
 
 type SendEmailRequest struct {
@@ -46,7 +47,10 @@ func (UserApi) SendEmailView(c *gin.Context) {
 		res.FailWithMsg("邮件发送失败", c)
 		return
 	}
-	global.CaptchaStore.Set(id, code)
+	global.EmailVerifyStore.Store(id, email_store.EmailStoreInfo{
+		Email: cr.Email,
+		Code:  code,
+	})
 	res.OkWithData(SendEmailResponse{
 		EmailID: id,
 	}, c)
