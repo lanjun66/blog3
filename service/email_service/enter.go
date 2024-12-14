@@ -35,5 +35,5 @@ func SendEmail(to, subject, text string) (err error) {
 	if err != nil && !strings.Contains(err.Error(), "short response:") {
 		return
 	}
-	return
+	return nil
 }

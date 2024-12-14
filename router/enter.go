@@ -19,6 +19,7 @@ func Run() {
 	ImageRouter(nr)
 	BannerRouter(nr)
 	CaptchaRouter(nr)
+	UserRouter(nr)
 	addr := global.Config.System.Address()
 	r.Run(addr)
 }
