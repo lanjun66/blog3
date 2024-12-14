@@ -32,15 +32,6 @@ redis:
   addr: 127.0.0.1:6379
   password: ""
   db: 2
-upload:
-  size: 3
-  whiteList:
-    - jpg
-    - jpeg
-    - png
-    - webp
-    - gif
-  uploadDir: images001
 site:
   siteInfo:
     title: 蓝骏瞎说
@@ -65,7 +56,7 @@ site:
     qqLogin: false
     userPwdLogin: false
     emailLogin: false
-    captcha: false
+    captcha: true
   indexRight:
     list: []
   article:
@@ -97,3 +88,12 @@ ai:
   secretKey: ""
   nickName: ""
   avatar: ""
+upload:
+  size: 3
+  whiteList:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  - gif
+  uploadDir: images001

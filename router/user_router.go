@@ -4,10 +4,11 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"server/api"
+	"server/middleware"
 )
 
 func UserRouter(r *gin.RouterGroup) {
 	app := api.APP.UserApi
-	r.POST("user/send_email", app.SendEmailView)
+	r.POST("user/send_email", middleware.CaptchaMiddleware, app.SendEmailView)
 
 }
