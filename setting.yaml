@@ -71,11 +71,11 @@ site:
   article:
     noExamine: true
 email:
-  domain: ""
-  port: 0
-  sendEmail: ""
-  authCode: ""
-  sendNickName: ""
+  domain: smtp.qq.com
+  port: 587
+  sendEmail: 3159580352@qq.com
+  authCode: sjglgottiwpkdehg
+  sendNickName: 不知名帅锅
   ssl: false
   tls: false
 qq:
