@@ -45,7 +45,10 @@ func (UserApi) RegisterEmailView(c *gin.Context) {
 		res.FailWithMsg("邮箱验证失败", c)
 		return
 	}
-
+	if !global.Config.Site.Login.EmailLogin {
+		res.FailWithMsg("站点未启用邮箱密码登录", c)
+		return
+	}
 	// 创建用户
 	uname := base64Captcha.RandText(5, "0123456789")
 	hashPwd, _ := pwd.GenerateFromPassword(cr.Pwd)
