@@ -11,5 +11,6 @@ func UserRouter(r *gin.RouterGroup) {
 	app := api.APP.UserApi
 	r.POST("user/send_email", middleware.CaptchaMiddleware, app.SendEmailView)
 	r.POST("user/register_email", app.RegisterEmailView)
+	r.POST("user/qq", app.QQLoginView)
 
 }
