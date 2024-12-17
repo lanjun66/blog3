@@ -4,7 +4,6 @@ package user_api
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"math"
 	"server/common/res"
 	"server/global"
 	"server/models"
@@ -35,8 +34,7 @@ func (UserApi) UserDetailView(c *gin.Context) {
 		res.FailWithMsg("用户不存在", c)
 		return
 	}
-	sub := time.Now().Sub(user.CreatedAt)
-	codeAge := int(math.Ceil(sub.Hours() / 24 / 365))
+
 	var data = UserDetailResponse{
 		ID:             user.ID,
 		CreatedAt:      user.CreatedAt,
@@ -45,7 +43,7 @@ func (UserApi) UserDetailView(c *gin.Context) {
 		Abstract:       user.Abstract,
 		Avatar:         user.Avatar,
 		RegisterSource: user.RegisterSource,
-		CodeAge:        codeAge,
+		CodeAge:        user.CodeAge(),
 	}
 	if user.UserConf != nil {
 		data.UserConf = *user.UserConf

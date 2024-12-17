@@ -1,6 +1,7 @@
 package models
 
 import (
+	"math"
 	"server/models/enum"
 	"time"
 )
@@ -17,6 +18,13 @@ type User struct {
 	RegisterSource enum.RegisterSourceType `json:"registerSource"`        // 注册来源
 	Role           enum.RoleType           `json:"role"`                  // 1 管理员 2 普通用户 3 访客
 	UserConf       *UserConf               `gorm:"foreignKey:UserID" json:"-"`
+	IP             string                  `gorm:"size:32" json:"ip"`
+	Addr           string                  `gorm:"size:256" json:"addr"`
+}
+
+func (u *User) CodeAge() int {
+	sub := time.Now().Sub(u.CreatedAt)
+	return int(math.Ceil(sub.Hours() / 24 / 365))
 }
 
 type UserConf struct {
