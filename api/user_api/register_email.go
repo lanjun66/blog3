@@ -10,6 +10,7 @@ import (
 	"server/global"
 	"server/models"
 	"server/models/enum"
+	"server/service/user_service"
 	"server/utils/email_store"
 	"server/utils/jwts"
 	"server/utils/pwd"
@@ -77,5 +78,6 @@ func (UserApi) RegisterEmailView(c *gin.Context) {
 		res.FailWithMsg("邮箱登录失败", c)
 		return
 	}
+	user_service.NewUserService(user).UserLogin(c)
 	res.OkWithData(token, c)
 }

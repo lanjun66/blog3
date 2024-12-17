@@ -6,6 +6,7 @@ import (
 	"server/common/res"
 	"server/global"
 	"server/models"
+	"server/service/user_service"
 	"server/utils/jwts"
 	"server/utils/pwd"
 )
@@ -42,5 +43,6 @@ func (UserApi) PwdLogin(c *gin.Context) {
 		Username: user.Username,
 		Role:     user.Role,
 	})
+	user_service.NewUserService(user).UserLogin(c)
 	res.OkWithData(token, c)
 }

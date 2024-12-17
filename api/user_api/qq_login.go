@@ -11,6 +11,7 @@ import (
 	"server/models"
 	"server/models/enum"
 	"server/service/qq_service"
+	"server/service/user_service"
 	"server/utils/jwts"
 )
 
@@ -55,5 +56,6 @@ func (UserApi) QQLoginView(c *gin.Context) {
 		Username: user.Username,
 		Role:     user.Role,
 	})
+	user_service.NewUserService(user).UserLogin(c)
 	res.OkWithData(token, c)
 }
