@@ -14,10 +14,9 @@ type User struct {
 	Avatar         string                  `gorm:"size:256" json:"avatar"` // 头像
 	Email          string                  `gorm:"size:256" json:"email"`
 	OpenID         string                  `gorm:"size:64" json:"openID"` // 第三方登录的唯一ID
-	CodeAge        int                     `json:"codeAge"`
-	RegisterSource enum.RegisterSourceType `json:"registerSource"` // 注册来源
-	Role           enum.RoleType           `json:"role"`           // 1 管理员 2 普通用户 3 访客
-
+	RegisterSource enum.RegisterSourceType `json:"registerSource"`        // 注册来源
+	Role           enum.RoleType           `json:"role"`                  // 1 管理员 2 普通用户 3 访客
+	UserConf       *UserConf               `gorm:"foreignKey:UserID" json:"-"`
 }
 
 type UserConf struct {
