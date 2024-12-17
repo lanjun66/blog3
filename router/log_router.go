@@ -7,9 +7,9 @@ import (
 	"server/middleware"
 )
 
-func LogRouter(r *gin.RouterGroup) {
+func LogRouter(lr *gin.RouterGroup) {
 	app := api.APP.LogApi
-	r.Use(middleware.AdminMiddleware)
+	r := lr.Group("").Use(middleware.AdminMiddleware)
 	r.GET("logs", app.LogListView)
 	r.GET("logs/:id", app.LogReadView)
 	r.DELETE("logs", app.LogRemoveView)
