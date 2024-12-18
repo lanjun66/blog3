@@ -6,6 +6,7 @@ import (
 	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
 	"server/global"
+	"server/models"
 	"server/models/enum"
 	"strings"
 	"time"
@@ -20,6 +21,11 @@ type Claims struct {
 type MyClaims struct {
 	Claims
 	jwt.StandardClaims
+}
+
+func (m MyClaims) GetUser() (user models.User, err error) {
+	err = global.DB.Take(&user, m.UserID).Error
+	return
 }
 
 // get token

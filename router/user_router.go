@@ -16,4 +16,5 @@ func UserRouter(r *gin.RouterGroup) {
 	r.GET("user/detail", middleware.AuthMiddleware, app.UserDetailView)
 	r.GET("user/login_list", middleware.AuthMiddleware, app.UserLoginListView)
 	r.GET("user/baseinfo", app.UserBaseInfoView)
+	r.PUT("user/pwd", middleware.AuthMiddleware, app.UpdatePasswordView)
 }
