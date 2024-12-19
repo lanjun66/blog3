@@ -8,6 +8,7 @@ import (
 	"server/common/res"
 	"server/global"
 	"server/models"
+	"server/models/enum"
 	"server/service/email_service"
 	"server/utils/email_store"
 )
@@ -44,6 +45,18 @@ func (UserApi) SendEmailView(c *gin.Context) {
 		}
 		err = email_service.SendRegisterCode(cr.Email, code)
 	case 2:
+		// 检查邮箱是否不存在
+		var user models.User
+		err = global.DB.Take(&user, "email = ?", cr.Email).Error
+		if err != nil {
+			res.FailWithMsg("该邮箱不存在", c)
+			return
+		}
+		// 必须是邮箱注册
+		if user.RegisterSource != enum.RegisterEmailSourceType {
+			res.FailWithMsg("非邮箱注册用户,不能重置密码", c)
+			return
+		}
 		err = email_service.SendResetPwdCode(cr.Email, code)
 	}
 	if err != nil {
@@ -51,10 +64,7 @@ func (UserApi) SendEmailView(c *gin.Context) {
 		res.FailWithMsg("邮件发送失败", c)
 		return
 	}
-	global.EmailVerifyStore.Store(id, email_store.EmailStoreInfo{
-		Email: cr.Email,
-		Code:  code,
-	})
+	email_store.Set(id, cr.Email, code)
 	res.OkWithData(SendEmailResponse{
 		EmailID: id,
 	}, c)

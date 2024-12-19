@@ -10,11 +10,12 @@ import (
 func UserRouter(r *gin.RouterGroup) {
 	app := api.APP.UserApi
 	r.POST("user/send_email", middleware.CaptchaMiddleware, app.SendEmailView)
-	r.POST("user/register_email", app.RegisterEmailView)
+	r.POST("user/register_email", middleware.EmailVerifyMiddleware, app.RegisterEmailView)
 	r.POST("user/qq", app.QQLoginView)
 	r.POST("user/login", middleware.CaptchaMiddleware, app.PwdLogin)
 	r.GET("user/detail", middleware.AuthMiddleware, app.UserDetailView)
 	r.GET("user/login_list", middleware.AuthMiddleware, app.UserLoginListView)
 	r.GET("user/baseinfo", app.UserBaseInfoView)
 	r.PUT("user/pwd", middleware.AuthMiddleware, app.UpdatePasswordView)
+	r.PUT("user/reset_pwd", middleware.EmailVerifyMiddleware, app.ResetEmailView)
 }

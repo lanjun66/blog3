@@ -55,7 +55,7 @@ site:
   login:
     qqLogin: false
     userPwdLogin: true
-    emailLogin: false
+    emailLogin: true
     captcha: false
   indexRight:
     list: []

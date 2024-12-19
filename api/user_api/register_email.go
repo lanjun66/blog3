@@ -11,18 +11,12 @@ import (
 	"server/models"
 	"server/models/enum"
 	"server/service/user_service"
-	"server/utils/email_store"
 	"server/utils/jwts"
 	"server/utils/pwd"
 )
 
 type RegisterEmailRequest struct {
-	EmailID   string `json:"emailID" binding:"required"`
-	EmailCode string `json:"emailCode" binding:"required"`
-	Pwd       string `json:"pwd" binding:"required"`
-}
-
-type RegisterEmailResponse struct {
+	Pwd string `json:"pwd" binding:"required"`
 }
 
 func (UserApi) RegisterEmailView(c *gin.Context) {
@@ -31,35 +25,21 @@ func (UserApi) RegisterEmailView(c *gin.Context) {
 		res.FailWithError(err, c)
 		return
 	}
-	value, ok := global.EmailVerifyStore.Load(cr.EmailID)
-	if !ok {
-		res.FailWithMsg("邮箱验证失败", c)
-		return
-	}
-	info, ok := value.(email_store.EmailStoreInfo)
-	if !ok {
-		res.FailWithMsg("邮箱验证失败", c)
-		return
-	}
-	if info.Code != cr.EmailCode {
-		global.EmailVerifyStore.Delete(cr.EmailID)
-		res.FailWithMsg("邮箱验证失败", c)
-		return
-	}
 	if !global.Config.Site.Login.EmailLogin {
 		res.FailWithMsg("站点未启用邮箱密码登录", c)
 		return
 	}
 	// 创建用户
 	uname := base64Captcha.RandText(5, "0123456789")
+	_email, _ := c.Get("email")
+	email := _email.(string)
 	hashPwd, _ := pwd.GenerateFromPassword(cr.Pwd)
 	var user = models.User{
 		Username:       fmt.Sprint("b_%s", uname),
 		Nickname:       "邮箱用户",
 		Password:       hashPwd,
-		Avatar:         "",
 		RegisterSource: enum.RegisterEmailSourceType,
-		Email:          info.Email,
+		Email:          email,
 		Role:           enum.UserRole,
 	}
 	err := global.DB.Create(&user).Error
