@@ -31,7 +31,7 @@ type UserConf struct {
 	UserID             uint       `gorm:"unique" json:"userID"`
 	User               User       `gorm:"foreignKey:UserID" json:"-"`
 	LikeTags           []string   `gorm:"type:longtext;serializer:json" json:"likeTags"`
-	UpdateUsernameData *time.Time `json:"updateUsernameData"` // 上次用户名修改时间
+	UpdateUsernameDate *time.Time `json:"updateUsernameDate"` // 上次用户名修改时间
 	PublicCollect      bool       `json:"publicCollect"`      // 公开收藏
 	PublicFollow       bool       `json:"publicFollow"`       // 公开关注
 	PublicFans         bool       `json:"publicFans"`         // 公开我的粉丝
