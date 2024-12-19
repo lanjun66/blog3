@@ -24,6 +24,15 @@ func SendResetPwdCode(to string, code string) error {
 	text := fmt.Sprintf("您正在进行账号重置密码操作，这是您的验证码%s,十分钟内有效", code)
 	return SendEmail(to, subject, text)
 }
+
+// SendBindEmailCode 绑定邮箱
+func SendBindEmailCode(to string, code string) error {
+	em := global.Config.Email
+	subject := fmt.Sprintf("【%s】绑定邮箱", em.SendNickName)
+	text := fmt.Sprintf("您正在进行账号邮箱绑定操作，这是您的验证码%s,十分钟内有效", code)
+	return SendEmail(to, subject, text)
+}
+
 func SendEmail(to, subject, text string) (err error) {
 	em := global.Config.Email
 	e := email.NewEmail()
