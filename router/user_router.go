@@ -19,4 +19,5 @@ func UserRouter(r *gin.RouterGroup) {
 	r.PUT("user/pwd", middleware.AuthMiddleware, app.UpdatePasswordView)
 	r.PUT("user/reset_pwd", middleware.EmailVerifyMiddleware, app.ResetEmailView)
 	r.PUT("user/bind/email", middleware.EmailVerifyMiddleware, middleware.AuthMiddleware, app.BindEmailView)
+	r.PUT("user/user/info", middleware.AuthMiddleware, app.UserInfoUpdateView)
 }

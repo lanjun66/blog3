@@ -73,13 +73,24 @@ func (UserApi) UserInfoUpdateView(c *gin.Context) {
 				return
 			}
 		}
-
 		err = global.DB.Model(&user).Updates(userMap).Error
 		if err != nil {
 			res.FailWithMsg("用户信息修改失败", c)
 			return
 		}
-
-		res.OkWithMsg("用户信息修改成功", c)
 	}
+	if len(userConfMap) > 0 {
+		var userConf models.UserConf
+		err := global.DB.Take(&userConf, "user_id = ? ", claims.UserID).Error
+		if err != nil {
+			res.FailWithMsg("用户配置信息不存在", c)
+			return
+		}
+		err = global.DB.Model(&userConf).Updates(userConfMap).Error
+		if err != nil {
+			res.FailWithMsg("用户信息配置修改失败", c)
+			return
+		}
+	}
+	res.OkWithMsg("用户信息修改成功", c)
 }

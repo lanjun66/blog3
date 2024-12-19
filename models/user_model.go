@@ -1,6 +1,7 @@
 package models
 
 import (
+	"gorm.io/gorm"
 	"math"
 	"server/models/enum"
 	"time"
@@ -27,8 +28,19 @@ func (u *User) CodeAge() int {
 	return int(math.Ceil(sub.Hours() / 24 / 365))
 }
 
+// 在 models.User 中添加方法
+func (u *User) AfterCreate(tx *gorm.DB) (err error) {
+	userConf := UserConf{
+		UserID: u.ID,
+	}
+	if err = tx.Create(&userConf).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
 type UserConf struct {
-	UserID             uint       `gorm:"unique" json:"userID"`
+	UserID             uint       `gorm:"primaryKey;unique" json:"userID"`
 	User               User       `gorm:"foreignKey:UserID" json:"-"`
 	LikeTags           []string   `gorm:"type:longtext;serializer:json" json:"likeTags"`
 	UpdateUsernameDate *time.Time `json:"updateUsernameDate"` // 上次用户名修改时间
