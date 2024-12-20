@@ -8,19 +8,19 @@ log:
   dir: logs
 db:
   username: root
-  password: root
-  host: 127.0.0.1
+  password: 123456
+  host: 192.168.216.135
   port: 3307
-  dbname: lanjun_blog
+  dbname: blog3
   debug: false
   source: mysql
   timeout: 10s
 db1:
   username: root
-  password: root
-  host: 127.0.0.1
-  port: 3307
-  dbname: lanjun_blog
+  password: 123456
+  host: 192.168.216.135
+  port: 3306
+  dbname: blog3
   debug: false
   source: mysql
   timeout: 10s

@@ -12,7 +12,7 @@ var searcher *xdb.Searcher
 
 // 通过 IP2Region 库查询 IP 地址的地理信息
 func InitIPDB() {
-	var dbPath = "static/ip2region.xdb"
+	var dbPath = "init/ip2region.xdb"
 	_searcher, err := xdb.NewWithFileOnly(dbPath)
 	if err != nil {
 		logrus.Fatalf("ip地址数据库加载失败 %v", err)
