@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	_ "embed"
+	"time"
+)
 
 type Article struct {
 	Models
@@ -18,6 +21,17 @@ type Article struct {
 	CollectCount int      `gorm:"default:0" json:"collectCount"`          // 收藏数量
 	OpenComment  bool     `gorm:"default:true" json:"openComment"`        // 是否开启评论
 	Status       int8     `gorm:"default:0" json:"status"`                // 状态（0-草稿，1-审核中，2-已发布等）
+}
+
+//go:embed mappings/article_mapping.json
+var articleMapping string
+
+func (Article) Mapping() string {
+	return articleMapping
+}
+
+func (Article) Index() string {
+	return "article_index"
 }
 
 // 文章点赞表
