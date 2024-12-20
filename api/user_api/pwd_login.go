@@ -5,6 +5,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"server/common/res"
 	"server/global"
+	"server/middleware"
 	"server/models"
 	"server/service/user_service"
 	"server/utils/jwts"
@@ -17,11 +18,7 @@ type PwdLoginRequest struct {
 }
 
 func (UserApi) PwdLogin(c *gin.Context) {
-	var cr PwdLoginRequest
-	if err := c.ShouldBindJSON(&cr); err != nil {
-		res.FailWithError(err, c)
-		return
-	}
+	cr := middleware.GetBind[PwdLoginRequest](c)
 	if !global.Config.Site.Login.UserPwdLogin {
 		res.FailWithMsg("站点未启用密码登录", c)
 		return
