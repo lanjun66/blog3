@@ -24,6 +24,10 @@ db1:
   debug: false
   source: mysql
   timeout: 10s
+es:
+  url: http://192.168.216.135:9200
+  username:
+  password:
 jwt:
   expire: 356
   secret: 黑夜如幕，星光灿烂

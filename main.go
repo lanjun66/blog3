@@ -15,6 +15,7 @@ func main() {
 	// 连接数据库
 	global.DB = core.InitDB()
 	global.Redis = core.InitRedis()
+	global.ESClient = core.EsConnect()
 	flags.Run()
 	// 启动路由
 	router.Run()
