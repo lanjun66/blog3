@@ -10,8 +10,10 @@ import (
 )
 
 func InitDB() *gorm.DB {
-	dc := global.Config.DB   // 读库
-	dc1 := global.Config.DB1 // 写库
+	if len(global.Config.DB) == 0 {
+		logrus.Fatalf("未配置数据库")
+	}
+	dc := global.Config.DB[0] // 读库
 	// Todo: pgsql的支持
 	//连接MYSQL, 获得DB类型实例，用于后面的数据库读写操作。
 	db, err := gorm.Open(mysql.Open(dc.DSN()), &gorm.Config{
@@ -26,17 +28,23 @@ func InitDB() *gorm.DB {
 	sqlDB.SetConnMaxLifetime(time.Hour) // 设置连接的最长存活时间。
 	// 连接成功
 	logrus.Infof("数据库连接成功")
-	// 读写分离
-	if !dc1.Empty() { // 读写库不为空的时候，就注册读写分离配置
+	if len(global.Config.DB) > 1 {
+		// 读写库不为空，注册读写分离配置
+		var readList []gorm.Dialector
+		for _, d := range global.Config.DB[1:] {
+			readList = append(readList, mysql.Open(d.DSN()))
+		}
 		err = db.Use(dbresolver.Register(dbresolver.Config{
-			Sources:  []gorm.Dialector{mysql.Open(dc1.DSN())}, // 写
-			Replicas: []gorm.Dialector{mysql.Open(dc.DSN())},  // 读
+			Sources:  []gorm.Dialector{mysql.Open(dc.DSN())}, // 写
+			Replicas: readList,                               // 读
 			Policy:   dbresolver.RandomPolicy{},
 		}))
 		if err != nil {
 			logrus.Fatalf("读写配置错误 %s", err)
 		}
+
 	}
+
 	return db
 
 }

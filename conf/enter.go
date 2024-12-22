@@ -3,8 +3,7 @@ package conf
 type Config struct {
 	System System `yaml:"system"`
 	Log    Log    `yaml:"log"`
-	DB     DB     `yaml:"db"`
-	DB1    DB     `yaml:"db1"`
+	DB     []DB   `yaml:"db"` // 数据库连接链表
 	Jwt    Jwt    `yaml:"jwt"`
 	Redis  Redis  `yaml:"redis"`
 	Site   Site   `yaml:"site"`

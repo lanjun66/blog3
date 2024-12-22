@@ -7,23 +7,22 @@ log:
   app: lanjun_server
   dir: logs
 db:
-  username: root
-  password: 123456
-  host: 192.168.216.135
-  port: 3307
-  dbname: blog3
-  debug: false
-  source: mysql
-  timeout: 10s
-db1:
-  username: root
-  password: 123456
-  host: 192.168.216.135
-  port: 3306
-  dbname: blog3
-  debug: false
-  source: mysql
-  timeout: 10s
+  - username: root
+    password: 123456
+    host: 192.168.216.135
+    port: 3306
+    dbname: blog3
+    debug: false
+    source: mysql
+    timeout: 10s
+  - username: root
+    password: 123456
+    host: 192.168.216.135
+    port: 3307
+    dbname: blog3
+    debug: false
+    source: mysql
+    timeout: 10s
 es:
   url: http://192.168.216.135:9200
   username:
