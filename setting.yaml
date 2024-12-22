@@ -23,10 +23,28 @@ db:
     debug: false
     source: mysql
     timeout: 10s
+river:
+  enable: true
+  server_id: 1001
+  flavor: mysql
+  data_dir: ./var
+  source:
+    - schema: blog3
+      tables:
+        - articles
+  rule:
+    - schema: blog3
+      table: articles
+      index: article_index
+      type: _doc
+      field:
+        tag_list: tags,list
+  bulk_size: 128
 es:
-  url: http://192.168.216.135:9200
+  addr: 192.168.216.135:9200
   username:
   password:
+  is_https:
 jwt:
   expire: 356
   secret: 黑夜如幕，星光灿烂

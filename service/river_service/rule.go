@@ -11,27 +11,27 @@ import (
 // The mapping rule may thi: schema + table <-> index + document type.
 // schema and table is for MySQL, index and document type is for Elasticsearch.
 type Rule struct {
-	Schema string   `toml:"schema"`
-	Table  string   `toml:"table"`
-	Index  string   `toml:"index"`
-	Type   string   `toml:"type"`
-	Parent string   `toml:"parent"`
-	ID     []string `toml:"id"`
+	Schema string   `yaml:"schema"`
+	Table  string   `yaml:"table"`
+	Index  string   `yaml:"index"`
+	Type   string   `yaml:"type"`
+	Parent string   `yaml:"parent"`
+	ID     []string `yaml:"id"`
 
 	// Default, a MySQL table field name is mapped to Elasticsearch field name.
 	// Sometimes, you want to use different name, e.g, the MySQL file name is title,
 	// but in Elasticsearch, you want to name it my_title.
-	FieldMapping map[string]string `toml:"field"`
+	FieldMapping map[string]string `yaml:"field"`
 
 	// MySQL table information
 	TableInfo *schema.Table
 
 	//only MySQL fields in filter will be synced , default sync all fields
-	Filter []string `toml:"filter"`
+	Filter []string `yaml:"filter"`
 
 	// Elasticsearch pipeline
 	// To pre-process documents before indexing
-	Pipeline string `toml:"pipeline"`
+	Pipeline string `yaml:"pipeline"`
 }
 
 func newDefaultRule(schema string, table string) *Rule {

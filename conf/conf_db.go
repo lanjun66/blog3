@@ -1,6 +1,8 @@
 package conf
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type DB struct {
 	Username string `yaml:"username"`
@@ -20,4 +22,8 @@ func (d DB) DSN() string {
 // func (d DB) Empty() 配置为空时，不进行连接
 func (d DB) Empty() bool {
 	return d.Username == "" && d.Password == "" && d.Host == "" && d.Port == 0
+}
+
+func (d DB) Addr() string {
+	return fmt.Sprintf("%s:%d", d.Host, d.Port)
 }
