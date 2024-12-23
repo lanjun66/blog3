@@ -1,0 +1,14 @@
+// router/article_router.go
+package router
+
+import (
+	"github.com/gin-gonic/gin"
+	"server/api"
+	"server/api/article_api"
+	"server/middleware"
+)
+
+func ArticleRouter(r *gin.RouterGroup) {
+	app := api.APP.ArticleApi
+	r.POST("article/create", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCreateRequest], app.ArticleCreate)
+}

@@ -2,6 +2,7 @@
 package api
 
 import (
+	"server/api/article_api"
 	"server/api/banner_api"
 	"server/api/captcha_api"
 	"server/api/image_api"
@@ -17,6 +18,7 @@ type Api struct {
 	BannerApi  banner_api.BannerApi
 	CaptchaApi captcha_api.CaptchaApi
 	UserApi    user_api.UserApi
+	ArticleApi article_api.ArticleApi
 }
 
 var APP = Api{}

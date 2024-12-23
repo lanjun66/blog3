@@ -1,4 +1,4 @@
-// router/banner_api.go
+// router/banner_router.go
 package router
 
 import (

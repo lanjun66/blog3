@@ -1,4 +1,4 @@
-// router/captcha_api.go
+// router/captcha_router.go
 package router
 
 import (
