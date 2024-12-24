@@ -11,4 +11,5 @@ import (
 func ArticleRouter(r *gin.RouterGroup) {
 	app := api.APP.ArticleApi
 	r.POST("article/create", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCreateRequest], app.ArticleCreate)
+	r.GET("article/view", middleware.BindQueryMiddleware[article_api.ArticleListRequest], app.ArticleListView)
 }

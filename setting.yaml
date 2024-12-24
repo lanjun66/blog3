@@ -9,7 +9,7 @@ log:
 db:
   - username: root
     password: 123456
-    host: 192.168.216.136
+    host: 192.168.216.3
     port: 3306
     dbname: blog3
     debug: false
@@ -17,7 +17,7 @@ db:
     timeout: 10s
   - username: root
     password: 123456
-    host: 192.168.216.136
+    host: 192.168.216.3
     port: 3306
     dbname: blog3
     debug: false
@@ -41,7 +41,7 @@ river:
         tag_list: tags,list
   bulk_size: 128
 es:
-  addr: 192.168.216.136:9200
+  addr: 192.168.216.3:9200
   username:
   password:
   is_https:
