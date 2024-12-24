@@ -70,6 +70,7 @@ func (ArticleApi) ArticleCreate(c *gin.Context) {
 		Title:       cr.Title,
 		Abstract:    cr.Abstract,
 		Content:     cr.Content,
+		UserID:      user.ID,
 		Tags:        cr.Tags,
 		Cover:       cr.Cover,
 		OpenComment: cr.OpenComment,
