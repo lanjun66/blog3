@@ -2,8 +2,6 @@
 package article_api
 
 import (
-	"bytes"
-	"github.com/PuerkitoBio/goquery"
 	"github.com/gin-gonic/gin"
 	"server/common/res"
 	"server/global"
@@ -13,6 +11,7 @@ import (
 	"server/models/enum"
 	"server/utils/jwts"
 	"server/utils/markdown"
+	"server/utils/xss"
 )
 
 type ArticleUpdateRequest struct {
@@ -33,6 +32,12 @@ func (ArticleApi) ArticleUpdate(c *gin.Context) {
 	if err != nil {
 		res.FailWithMsg("用户不存在", c)
 		return
+	}
+	if global.Config.Site.SiteInfo.Mode == 2 {
+		if user.Role != enum.AdminRole {
+			res.FailWithMsg("博客模式下，普通用户不能更新文章", c)
+			return
+		}
 	}
 	// 找文章
 	var article models.Article
@@ -56,28 +61,15 @@ func (ArticleApi) ArticleUpdate(c *gin.Context) {
 		}
 	}
 	// 文章正文xss注入
-	contentDoc, err := goquery.NewDocumentFromReader(bytes.NewReader([]byte(cr.Content)))
-	if err != nil {
-		res.FailWithMsg("正文解析错误", c)
-		return
-	}
-	contentDoc.Find("script").Remove()
-	contentDoc.Find("img").Remove()
-	contentDoc.Find("iframe").Remove()
-	cr.Content = contentDoc.Text()
+	cr.Content = xss.XssFilter(cr.Content)
 	// 不传简介，从正文取30个字符
 	if cr.Abstract == "" {
-		html := markdown.MdToHTML(cr.Content)
-		doc, err := goquery.NewDocumentFromReader(bytes.NewReader([]byte(html)))
+		abs, err := markdown.ExtractContent(cr.Content, 100)
 		if err != nil {
 			res.FailWithMsg("正文解析错误", c)
 			return
 		}
-		htmlText := doc.Text()
-		cr.Abstract = htmlText
-		if len(htmlText) > 200 { // 如果大于200 取前200
-			cr.Abstract = string([]rune(htmlText)[:200])
-		}
+		cr.Abstract = abs
 	}
 	mps := map[string]any{
 		"title":        cr.Title,
