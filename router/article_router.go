@@ -16,4 +16,5 @@ func ArticleRouter(r *gin.RouterGroup) {
 	r.GET("article/view", middleware.BindQueryMiddleware[article_api.ArticleListRequest], app.ArticleListView)
 	r.GET("article/view/:id", middleware.BindUriMiddleware[models.IDRequest], app.ArticleDetailView)
 	r.POST("article/examine", middleware.AdminMiddleware, middleware.BindJsonMiddleware[article_api.ArticleExamineRequest], app.ArticleExamineView)
+	r.GET("article/digg/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleDigView)
 }
