@@ -1,0 +1,54 @@
+// api/article_api/article_look.go
+package article_api
+
+import (
+	"github.com/gin-gonic/gin"
+	"server/common/res"
+	"server/global"
+	"server/middleware"
+	"server/models"
+	"server/models/enum"
+	"server/utils/jwts"
+	"time"
+)
+
+type ArticleLookRequest struct {
+	ArticleID  uint `json:"articleID" binding:"required"`
+	TimeSecond int  `json:"timeSecond"`
+}
+
+func (ArticleApi) ArticleLookView(c *gin.Context) {
+	cr := middleware.GetBind[ArticleLookRequest](c)
+	var article models.Article
+	err := global.DB.Take(&article, "status = ? and id = ?", enum.ArticlePublished, cr.ArticleID).Error
+	if err != nil {
+		res.FailWithMsg("文章不存在", c)
+		return
+	}
+	// TODO: 未登录用户，浏览量如何加
+	claims, err := jwts.ParseTokenByGin(c)
+	if err != nil {
+		res.OkWithMsg("未登录", c)
+		return
+	}
+	// 查这个文章有没有在足迹
+	var history models.UserArticleWatchHistory
+	err = global.DB.Take(&history, "article_id = ? and user_id = ? and create_at > ? and create_at < ?",
+		cr.ArticleID, claims.UserID,
+		time.Now().Format("2006-01-02")+"00:00:00",
+		time.Now().Format("2006-01-02 15:04:05"),
+	).Error
+	if err == nil {
+		res.OkWithMsg("成功", c)
+		return
+	}
+	err = global.DB.Create(&models.UserArticleWatchHistory{
+		ArticleID: cr.ArticleID,
+		UserID:    claims.UserID,
+	}).Error
+	if err != nil {
+		res.FailWithMsg("失败", c)
+		return
+	}
+	res.OkWithMsg("成功", c)
+}
