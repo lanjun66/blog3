@@ -2,6 +2,9 @@ package models
 
 import (
 	_ "embed"
+	"github.com/sirupsen/logrus"
+	"gorm.io/gorm"
+	"server/global"
 	"server/models/ctype"
 	"server/models/enum"
 	"time"
@@ -34,6 +37,30 @@ func (Article) Mapping() string {
 
 func (Article) Index() string {
 	return "article_index"
+}
+
+func (a *Article) BeforeDelete(db *gorm.DB) (err error) {
+	// 评论
+	var commentList []Comment
+	global.DB.Find(&commentList, "article_id = ?", a.ID).Delete(&commentList)
+	// 点赞
+	var diggList []ArticleDigg
+	global.DB.Find(&diggList, "article_id = ?", a.ID).Delete(&diggList)
+	// 收藏
+	var collectList []UserArticleCollect
+	global.DB.Find(&collectList, "article_id = ?", a.ID).Delete(&collectList)
+	// 置顶
+	var topList []UserTopArticle
+	global.DB.Find(&topList, "article_id = ?", a.ID).Delete(&topList)
+	// 浏览
+	var lookList []UserArticleWatchHistory
+	global.DB.Find(&lookList, "article_id = ?", a.ID).Delete(&lookList)
+	logrus.Infof("共删除关联评论 %d 条", len(commentList))
+	logrus.Infof("共删除关联点赞 %d 条", len(diggList))
+	logrus.Infof("共删除关联收藏 %d 条", len(collectList))
+	logrus.Infof("共删除关联置顶 %d 条", len(topList))
+	logrus.Infof("共删除关联浏览 %d 条", len(lookList))
+	return
 }
 
 // 文章点赞表
