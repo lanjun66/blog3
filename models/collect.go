@@ -11,6 +11,7 @@ type Collect struct {
 	Cover        string `gorm:"size:256" json:"cover"`
 	ArticleCount int    `json:"articleCount"`
 	UserID       uint   `gorm:"not null" json:"userID"` // 用户ID
+	IsDefault    bool   `json:"isDefault"`              // 是否默认收藏夹
 	User         User   `gorm:"foreignKey:UserID" json:"-"`
 }
 
@@ -22,5 +23,5 @@ type UserArticleCollect struct {
 	Article   Article   `gorm:"foreignKey:ArticleID" json:"-"`
 	CollectID uint      `gorm:"uniqueIndex:idx_name" json:"collectID"` // 收藏夹id
 	Collect   Collect   `gorm:"foreignKey:CollectID" json:"-"`         // 属于哪一个收藏夹
-	CreateAt  time.Time `json:"createAt"`                              // 收藏时间
+	CreatedAt time.Time // 收藏时间
 }
