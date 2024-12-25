@@ -8,6 +8,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 )
 
@@ -47,7 +48,12 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 			}
 		}
 	}
-	// TODO: 从缓存里面获取浏览量和点赞数
+	lookCount := redis_article.GetCacheLook(article.ID)
+	diggCount := redis_article.GetCacheDigg(article.ID)
+	CollectCount := redis_article.GetCacheCollect(article.ID)
+	article.DiggCount = article.DiggCount + diggCount
+	article.LookCount = article.LookCount + lookCount
+	article.CollectCount = article.CollectCount + CollectCount
 	res.OkWithData(ArticleDetailResponse{
 		Article:    article,
 		Username:   article.User.Username,

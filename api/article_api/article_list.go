@@ -10,6 +10,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 	"server/utils/sql"
 )
@@ -103,8 +104,14 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 		Status:     cr.Status,
 	}, options)
 	var list = make([]ArticleListResponse, 0)
+	collectMap := redis_article.GetAllCacheCollect()
+	diggMap := redis_article.GetAllCacheDigg()
+	lookMap := redis_article.GetAllCacheLook()
 	for _, v := range _list {
 		v.Content = ""
+		v.DiggCount = v.DiggCount + diggMap[v.ID]
+		v.CollectCount = v.CollectCount + collectMap[v.ID]
+		v.LookCount = v.LookCount + lookMap[v.ID]
 		list = append(list, ArticleListResponse{
 			Article:  v,
 			UserTop:  userTopMap[v.ID],

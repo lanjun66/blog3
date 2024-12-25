@@ -8,7 +8,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
-	"server/service/redis_service/redis_cache"
+	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 )
 
@@ -35,13 +35,13 @@ func (ArticleApi) ArticleDigView(c *gin.Context) {
 			res.FailWithMsg("点赞失败", c)
 			return
 		}
-		redis_cache.SetCacheDigg(cr.ID, true)
+		redis_article.SetCacheDigg(cr.ID, true)
 		res.OkWithMsg("点赞成功", c)
 		return
 	}
 
 	global.DB.Model(models.ArticleDigg{}).Delete("user_id = ? and article_id = ?", claims.UserID, article.ID)
 	res.OkWithMsg("取消点赞成功", c)
-	redis_cache.SetCacheDigg(cr.ID, false)
+	redis_article.SetCacheDigg(cr.ID, false)
 	return
 }
