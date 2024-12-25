@@ -7,7 +7,6 @@ import (
 	"server/global"
 	"server/utils/date"
 	"strconv"
-	"time"
 )
 
 type articleCacheType string
@@ -84,11 +83,15 @@ func GetAllCacheCollect() (mps map[uint]int) {
 }
 
 func SetUserArticleHistoryCache(articleID uint, userID uint) {
-	key := fmt.Sprintf("history_%d_%d", userID, articleID)
-	now := time.Now()
+	key := fmt.Sprintf("history_%d", userID)
+	field := fmt.Sprintf("%d", articleID)
 	endTime := date.GetNowAfter()
-	subTime := endTime.Sub(now)
-	err := global.Redis.Set(key, "", subTime).Err()
+	err := global.Redis.HSet(key, field, "").Err()
+	if err != nil {
+		logrus.Error(err)
+		return
+	}
+	err = global.Redis.ExpireAt(key, endTime).Err()
 	if err != nil {
 		logrus.Error(err)
 		return
@@ -96,10 +99,10 @@ func SetUserArticleHistoryCache(articleID uint, userID uint) {
 }
 
 func GetUserArticleHistoryCache(articleID uint, userID uint) (ok bool) {
-	key := fmt.Sprintf("history_%d_%d", userID, articleID)
-	err := global.Redis.Get(key).Err()
+	key := fmt.Sprintf("history_%d", userID)
+	field := fmt.Sprintf("%d", articleID)
+	err := global.Redis.HGet(key, field).Err()
 	if err != nil {
-		logrus.Error(err)
 		return false
 	}
 	return true
