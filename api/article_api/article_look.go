@@ -8,6 +8,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_cache"
 	"server/utils/jwts"
 	"time"
 )
@@ -50,5 +51,6 @@ func (ArticleApi) ArticleLookView(c *gin.Context) {
 		res.FailWithMsg("失败", c)
 		return
 	}
+	redis_cache.SetCacheLook(cr.ArticleID, true)
 	res.OkWithMsg("成功", c)
 }

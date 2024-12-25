@@ -9,6 +9,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_cache"
 	"server/utils/jwts"
 )
 
@@ -69,6 +70,7 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 		}
 		res.OkWithMsg("收藏成功", c)
 		// 对收藏夹进行加1
+		redis_cache.SetCacheCollect(cr.ArticleID, true)
 		global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count + 1"))
 		return
 	}
@@ -83,8 +85,8 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 		return
 	}
 	res.OkWithMsg("取消收藏成功", c)
-	// TODO:收藏数同步缓存
 	// 对收藏夹进行减1
+	redis_cache.SetCacheCollect(cr.ArticleID, false)
 	global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count - 1"))
 	return
 }
