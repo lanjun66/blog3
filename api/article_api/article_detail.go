@@ -1,0 +1,57 @@
+// api/article_api/article_detail.go
+package article_api
+
+import (
+	"github.com/gin-gonic/gin"
+	"server/common/res"
+	"server/global"
+	"server/middleware"
+	"server/models"
+	"server/models/enum"
+	"server/utils/jwts"
+)
+
+type ArticleDetailResponse struct {
+	models.Article
+	Username   string `json:"username"`
+	Nickname   string `json:"nickname"`
+	UserAvatar string `json:"userAvatar"`
+}
+
+func (ArticleApi) ArticleDetailView(c *gin.Context) {
+	cr := middleware.GetBind[models.IDRequest](c)
+	// 未登录用户，只能看到发布成功文章
+	// 登录用户，只能看到自己所有的文章
+	// 管理员，能看到全部的文章
+	var article models.Article
+	err := global.DB.Preload("User").Take(&article, cr.ID).Error
+	if err != nil {
+		res.FailWithMsg("文章不存在", c)
+		return
+	}
+
+	claims, err := jwts.ParseTokenByGin(c)
+	if err != nil {
+		// 未登录
+		if article.Status != enum.ArticlePublished {
+			res.FailWithMsg("文章不存在", c)
+			return
+		}
+		switch claims.Role {
+		case enum.UserRole:
+			if claims.UserID != article.UserID {
+				if article.Status != enum.ArticlePublished {
+					res.FailWithMsg("文章不存在", c)
+					return
+				}
+			}
+		}
+	}
+	// TODO: 从缓存里面获取浏览量和点赞数
+	res.OkWithData(ArticleDetailResponse{
+		Article:    article,
+		Username:   article.User.Username,
+		Nickname:   article.User.Nickname,
+		UserAvatar: article.User.Avatar,
+	}, c)
+}

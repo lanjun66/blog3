@@ -6,6 +6,7 @@ import (
 	"server/api"
 	"server/api/article_api"
 	"server/middleware"
+	"server/models"
 )
 
 func ArticleRouter(r *gin.RouterGroup) {
@@ -13,4 +14,5 @@ func ArticleRouter(r *gin.RouterGroup) {
 	r.POST("article/create", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCreateRequest], app.ArticleCreate)
 	r.PUT("article/update", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleUpdateRequest], app.ArticleUpdate)
 	r.GET("article/view", middleware.BindQueryMiddleware[article_api.ArticleListRequest], app.ArticleListView)
+	r.GET("article/view/:id", middleware.BindUriMiddleware[models.IDRequest], app.ArticleDetailView)
 }
