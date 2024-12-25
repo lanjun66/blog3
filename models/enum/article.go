@@ -7,4 +7,5 @@ const (
 	ArticleDraft ArticleStatus = iota + 1 // 草稿
 	ArticleExamine
 	ArticlePublished // 已发布
+	ArticleFail
 )

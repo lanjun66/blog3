@@ -6,16 +6,14 @@ import (
 	"github.com/olivere/elastic/v7"
 	"gorm.io/gorm"
 	"server/conf"
-	"sync"
 )
 
 var (
-	Config           *conf.Config
-	DB               *gorm.DB
-	Redis            *redis.Client
-	CaptchaStore     = base64Captcha.DefaultMemStore
-	EmailVerifyStore = sync.Map{}
-	ESClient         *elastic.Client
+	Config       *conf.Config
+	DB           *gorm.DB
+	Redis        *redis.Client
+	CaptchaStore = base64Captcha.DefaultMemStore
+	ESClient     *elastic.Client
 )
 
 const (
