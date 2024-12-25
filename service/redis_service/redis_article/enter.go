@@ -2,8 +2,12 @@
 package redis_article
 
 import (
+	"fmt"
+	"github.com/sirupsen/logrus"
 	"server/global"
+	"server/utils/date"
 	"strconv"
+	"time"
 )
 
 type articleCacheType string
@@ -77,4 +81,26 @@ func GetAllCacheDigg() (mps map[uint]int) {
 
 func GetAllCacheCollect() (mps map[uint]int) {
 	return GetAll(articleCacheCollect)
+}
+
+func SetUserArticleHistoryCache(articleID uint, userID uint) {
+	key := fmt.Sprintf("history_%d_%d", userID, articleID)
+	now := time.Now()
+	endTime := date.GetNowAfter()
+	subTime := endTime.Sub(now)
+	err := global.Redis.Set(key, "", subTime).Err()
+	if err != nil {
+		logrus.Error(err)
+		return
+	}
+}
+
+func GetUserArticleHistoryCache(articleID uint, userID uint) (ok bool) {
+	key := fmt.Sprintf("history_%d_%d", userID, articleID)
+	err := global.Redis.Get(key).Err()
+	if err != nil {
+		logrus.Error(err)
+		return false
+	}
+	return true
 }

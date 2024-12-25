@@ -2,6 +2,7 @@
 package models
 
 type UserArticleWatchHistory struct {
+	Models
 	UserID    uint    `json:"userID"`
 	User      User    `gorm:"foreignKey:UserID" json:"-"`
 	ArticleID uint    `json:"articleID"`

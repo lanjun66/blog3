@@ -3,6 +3,7 @@ package article_api
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 	"server/common/res"
 	"server/global"
 	"server/middleware"
@@ -32,6 +33,14 @@ func (ArticleApi) ArticleLookView(c *gin.Context) {
 		res.OkWithMsg("未登录", c)
 		return
 	}
+	// 引入缓存
+	// 当天这个用户请求这个文章，将用户id和文章id作为key存入缓存；
+	// 进行判断，存在直接返回
+	if redis_article.GetUserArticleHistoryCache(cr.ArticleID, claims.UserID) {
+		logrus.Infof("在缓存里面")
+		res.OkWithMsg("成功", c)
+		return
+	}
 	// 查这个文章有没有在足迹
 	var history models.UserArticleWatchHistory
 	err = global.DB.Take(&history, "article_id = ? and user_id = ? and create_at > ? and create_at < ?",
@@ -52,5 +61,6 @@ func (ArticleApi) ArticleLookView(c *gin.Context) {
 		return
 	}
 	redis_article.SetCacheLook(cr.ArticleID, true)
+	redis_article.SetUserArticleHistoryCache(cr.ArticleID, claims.UserID)
 	res.OkWithMsg("成功", c)
 }
