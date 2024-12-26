@@ -5,6 +5,7 @@ import (
 	"server/flags"
 	"server/global"
 	"server/router"
+	"server/service/cron_service"
 )
 
 func main() {
@@ -18,6 +19,8 @@ func main() {
 	global.ESClient = core.EsConnect()
 	flags.Run()
 	core.InitMysqlES()
+	// 定时任务
+	cron_service.Cron()
 	// 启动路由
 	router.Run()
 }
