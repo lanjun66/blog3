@@ -3,10 +3,12 @@ package article_api
 
 import (
 	"github.com/gin-gonic/gin"
+	"server/common"
 	"server/common/res"
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/models/enum"
 	"server/utils/jwts"
 )
 
@@ -50,4 +52,60 @@ func (ArticleApi) CategoryCreateView(c *gin.Context) {
 	}
 	res.OkWithMsg("更新分类成功", c)
 	return
+}
+
+type CategoryListRequest struct {
+	common.PageInfo
+	UserID uint `form:"userID"`
+	Type   int8 `form:"type" binding:"required,oneof=1 2 3"` // 1 查自己 2 查别人 3 后台
+}
+type CategoryListResponse struct {
+	models.Category
+	ArticleCount int    `json:"articleCount"`
+	Nickname     string `json:"nickname,omitempty"`
+	Avatar       string `json:"avatar,omitempty"`
+}
+
+func (ArticleApi) CategoryListView(c *gin.Context) {
+	cr := middleware.GetBind[CategoryListRequest](c)
+	var preload = []string{"ArticleList"}
+	switch cr.Type {
+	case 1:
+		claims, err := jwts.ParseTokenByGin(c)
+		if err != nil {
+			res.FailWithMsg("用户不存在", c)
+			return
+		}
+		cr.UserID = claims.UserID
+	case 2:
+	case 3:
+		claims, err := jwts.ParseTokenByGin(c)
+		if err != nil {
+			res.FailWithMsg("用户不存在", c)
+			return
+		}
+		if claims.Role != enum.AdminRole {
+			res.FailWithMsg("权限错误", c)
+			return
+		}
+		preload = append(preload, "User")
+	}
+	_list, count, _ := common.ListQuery(models.Category{
+		UserID: cr.UserID,
+	}, common.Options{
+		PageInfo: cr.PageInfo,
+		Likes:    []string{"title"},
+		Preloads: preload,
+	})
+
+	var list = make([]CategoryListResponse, 0)
+	for _, l := range _list {
+		list = append(list, CategoryListResponse{
+			Category:     l,
+			ArticleCount: len(l.ArticleList),
+			Nickname:     l.User.Nickname,
+			Avatar:       l.User.Avatar,
+		})
+	}
+	res.OkWithList(list, count, c)
 }
