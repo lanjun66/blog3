@@ -8,6 +8,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/comment_service"
 	"server/utils/jwts"
 )
 
@@ -32,8 +33,14 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 		ParentID:  cr.ParentID,
 		UserID:    claims.UserID,
 	}
-	// 去找该评论的跟评论
-
+	// 去找该评论的根评论
+	if cr.ParentID != nil {
+		// 有父评论
+		r := comment_service.GetRootComment(*cr.ParentID)
+		if r != nil {
+			model.RootParentID = &r.ID
+		}
+	}
 	err = global.DB.Create(&model).Error
 	if err != nil {
 		res.FailWithMsg("评论发送失败", c)
