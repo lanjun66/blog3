@@ -5,6 +5,7 @@ import (
 	"server/api/article_api"
 	"server/api/banner_api"
 	"server/api/captcha_api"
+	"server/api/comment_api"
 	"server/api/image_api"
 	"server/api/log_api"
 	"server/api/site_api"
@@ -19,6 +20,7 @@ type Api struct {
 	CaptchaApi captcha_api.CaptchaApi
 	UserApi    user_api.UserApi
 	ArticleApi article_api.ArticleApi
+	CommentApi comment_api.CommentApi
 }
 
 var APP = Api{}
