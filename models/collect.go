@@ -6,13 +6,13 @@ import "time"
 // Collect 收藏夹
 type Collect struct {
 	Models
-	Title        string `gorm:"size:32" json:"title"`
-	Abstract     string `gorm:"size:256" json:"abstract"`
-	Cover        string `gorm:"size:256" json:"cover"`
-	ArticleCount int    `json:"articleCount"`
-	UserID       uint   `gorm:"not null" json:"userID"` // 用户ID
-	IsDefault    bool   `json:"isDefault"`              // 是否默认收藏夹
-	User         User   `gorm:"foreignKey:UserID" json:"-"`
+	Title       string               `gorm:"size:32" json:"title"`
+	Abstract    string               `gorm:"size:256" json:"abstract"`
+	Cover       string               `gorm:"size:256" json:"cover"`
+	ArticleList []UserArticleCollect `gorm:"foreignKey:CollectID" json:"-"`
+	UserID      uint                 `gorm:"not null" json:"userID"` // 用户ID
+	IsDefault   bool                 `json:"isDefault"`              // 是否默认收藏夹
+	User        User                 `gorm:"foreignKey:UserID" json:"-"`
 }
 
 // 文章收藏表
