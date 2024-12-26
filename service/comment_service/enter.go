@@ -43,3 +43,17 @@ func GetCommentTreeV2(id uint) (model *models.Comment) {
 	}
 	return
 }
+
+// GetCommentList评论一维化
+func GetCommentList(id uint) (list []models.Comment) {
+	model := models.Comment{
+		Models: models.Models{ID: id},
+	}
+	global.DB.Preload("SubCommentList").Take(&model)
+	list = append(list, model)
+	for _, comment := range model.SubCommentList {
+		subList := GetCommentList(comment.ID)
+		list = append(list, subList...)
+	}
+	return
+}
