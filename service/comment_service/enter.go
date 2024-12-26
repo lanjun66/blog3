@@ -19,3 +19,27 @@ func GetRootComment(commentID uint) (model *models.Comment) {
 	}
 	return GetRootComment(*comment.ParentID)
 }
+
+// GetCommentTree 获取评论树
+func GetCommentTree(model *models.Comment) {
+	global.DB.Preload("SubCommentList").Take(model)
+	for _, comment := range model.SubCommentList {
+		GetCommentTree(comment)
+	}
+}
+
+// GetCommentTreeV2 获取评论树
+func GetCommentTreeV2(id uint) (model *models.Comment) {
+	model = &models.Comment{
+		Models: models.Models{
+			ID: id,
+		},
+	}
+	global.DB.Preload("SubCommentList").Take(model)
+	for i := 0; i < len(model.SubCommentList); i++ {
+		commentModel := model.SubCommentList[i]
+		item := GetCommentTreeV2(commentModel.ID)
+		model.SubCommentList[i] = item
+	}
+	return
+}
