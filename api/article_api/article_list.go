@@ -25,8 +25,11 @@ type ArticleListRequest struct {
 
 type ArticleListResponse struct {
 	models.Article
-	UserTop  bool `json:"userTop"`  // 是否用户置顶
-	AdminTop bool `json:"adminTop"` // 是否是管理员置顶
+	UserTop       bool    `json:"userTop"`  // 是否用户置顶
+	AdminTop      bool    `json:"adminTop"` // 是否是管理员置顶
+	CategoryTitle *string `json:"categoryTitle"`
+	UserNickName  string  `json:"userNickName"`
+	UserAvatar    string  `json:"userAvatar"`
 }
 
 func (ArticleApi) ArticleListView(c *gin.Context) {
@@ -94,6 +97,7 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 		Likes:        []string{"title"},
 		PageInfo:     cr.PageInfo,
 		DefaultOrder: "created_at desc",
+		Preloads:     []string{"Category", "User"},
 	}
 	if len(topArticleIDList) > 0 {
 		options.DefaultOrder = fmt.Sprintf("%s,created_at desc", sql.ConvertSliceOrderSql(topArticleIDList))
@@ -112,11 +116,17 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 		v.DiggCount = v.DiggCount + diggMap[v.ID]
 		v.CollectCount = v.CollectCount + collectMap[v.ID]
 		v.LookCount = v.LookCount + lookMap[v.ID]
-		list = append(list, ArticleListResponse{
-			Article:  v,
-			UserTop:  userTopMap[v.ID],
-			AdminTop: adminTopMap[v.ID],
-		})
+		data := ArticleListResponse{
+			Article:      v,
+			UserTop:      userTopMap[v.ID],
+			AdminTop:     adminTopMap[v.ID],
+			UserNickName: v.User.Nickname,
+			UserAvatar:   v.User.Avatar,
+		}
+		if v.Category != nil {
+			data.CategoryTitle = &v.Category.Title
+		}
+		list = append(list, data)
 	}
 	res.OkWithList(list, count, c)
 }
