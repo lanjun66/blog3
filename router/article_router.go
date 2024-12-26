@@ -18,7 +18,8 @@ func ArticleRouter(r *gin.RouterGroup) {
 	r.POST("article/examine", middleware.AdminMiddleware, middleware.BindJsonMiddleware[article_api.ArticleExamineRequest], app.ArticleExamineView)
 	r.GET("article/digg/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleDigView)
 	r.POST("article/collect", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCollectRequest], app.ArticleCollectView)
-	r.POST("article/look", middleware.BindJsonMiddleware[article_api.ArticleLookRequest], app.ArticleLookView)
+	r.POST("article/look/history", middleware.BindJsonMiddleware[article_api.ArticleLookRequest], app.ArticleLookView)
 	r.DELETE("article/delete/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleRemoveUserView)
 	r.DELETE("article/admin/delete", middleware.AdminMiddleware, middleware.BindJsonMiddleware[models.RemoveRequest], app.ArticleRemoveAdminView)
+	r.GET("article/look/history", middleware.AuthMiddleware, middleware.BindQueryMiddleware[article_api.ArticleLookListRequest], app.ArticleLookListView)
 }
