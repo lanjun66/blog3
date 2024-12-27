@@ -111,11 +111,13 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 	collectMap := redis_article.GetAllCacheCollect()
 	diggMap := redis_article.GetAllCacheDigg()
 	lookMap := redis_article.GetAllCacheLook()
+	commentMap := redis_article.GetAllCacheComment()
 	for _, v := range _list {
 		v.Content = ""
 		v.DiggCount = v.DiggCount + diggMap[v.ID]
 		v.CollectCount = v.CollectCount + collectMap[v.ID]
 		v.LookCount = v.LookCount + lookMap[v.ID]
+		v.CommentCount = v.CommentCount + commentMap[v.ID]
 		data := ArticleListResponse{
 			Article:      v,
 			UserTop:      userTopMap[v.ID],

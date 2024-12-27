@@ -51,9 +51,11 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 	lookCount := redis_article.GetCacheLook(article.ID)
 	diggCount := redis_article.GetCacheDigg(article.ID)
 	CollectCount := redis_article.GetCacheCollect(article.ID)
+	CommentCount := redis_article.GetCacheComment(article.ID)
 	article.DiggCount = article.DiggCount + diggCount
 	article.LookCount = article.LookCount + lookCount
 	article.CollectCount = article.CollectCount + CollectCount
+	article.CommentCount = article.CommentCount + CommentCount
 	res.OkWithData(ArticleDetailResponse{
 		Article:    article,
 		Username:   article.User.Username,

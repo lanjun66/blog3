@@ -21,6 +21,20 @@ func GetRootComment(commentID uint) (model *models.Comment) {
 	return GetRootComment(*comment.ParentID)
 }
 
+func GetParents(commentID uint) (list []models.Comment) {
+	var comment models.Comment
+	err := global.DB.Take(&comment, commentID).Error
+	if err != nil {
+		return
+	}
+	list = append(list, comment)
+	if comment.ParentID != nil {
+		// 无父评论，就是根评论
+		list = append(list, GetParents(*comment.ParentID)...)
+	}
+	return
+}
+
 // GetCommentTree 获取评论树
 func GetCommentTree(model *models.Comment) {
 	global.DB.Preload("SubCommentList").Take(model)

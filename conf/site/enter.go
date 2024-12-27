@@ -43,5 +43,6 @@ type IndexRight struct {
 	List []ComponentInfo `yaml:"list" json:"list"`
 }
 type Article struct {
-	NoExamine bool `yaml:"noExamine" json:"noExamine"` // 文章，免审核
+	NoExamine   bool `yaml:"noExamine" json:"noExamine"`     // 文章，免审核
+	CommentLine int  `yaml:"commentLine" json:"commentLine"` // 评论的层级
 }
