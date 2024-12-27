@@ -10,6 +10,7 @@ import (
 	"server/models/enum"
 	"server/service/comment_service"
 	"server/service/redis_service/redis_article"
+	"server/service/redis_service/redis_comment"
 	"server/utils/jwts"
 )
 
@@ -45,6 +46,9 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 		}
 		if len(parentList) > 0 {
 			model.RootParentID = &parentList[len(parentList)-1].ID
+			for _, comment := range parentList {
+				redis_comment.SetCacheApply(comment.ID, 1)
+			}
 		}
 	}
 	err = global.DB.Create(&model).Error

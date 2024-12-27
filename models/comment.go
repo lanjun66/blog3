@@ -13,4 +13,5 @@ type Comment struct {
 	SubCommentList []*Comment `gorm:"foreignKey:ParentID" json:"-"` //子评论列表
 	RootParentID   *uint      `json:"rootParentID"`                 // 根评论
 	DiggCount      int        `json:"diggCount"`                    // 评论点赞数
+	ApplyCount     int        `json:"applyCount"`                   //评论回复数
 }
