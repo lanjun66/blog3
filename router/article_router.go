@@ -37,4 +37,5 @@ func ArticleRouter(r *gin.RouterGroup) {
 	r.DELETE("collect", middleware.AuthMiddleware, middleware.BindJsonMiddleware[models.RemoveRequest], app.CollectRemoveView)
 
 	r.GET("category/options", middleware.AuthMiddleware, app.CategoryOptionsView)
+	r.GET("article/tags/options", middleware.AuthMiddleware, app.ArticleTagOptionsView)
 }
