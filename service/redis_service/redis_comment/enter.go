@@ -2,6 +2,7 @@
 package redis_comment
 
 import (
+	"github.com/sirupsen/logrus"
 	"server/global"
 	"strconv"
 )
@@ -46,4 +47,11 @@ func GetCacheApply(commentID uint) int {
 }
 func GetAllCacheApply() (mps map[uint]int) {
 	return GetAll(commentCacheApply)
+}
+
+func Clear() {
+	err := global.Redis.Del("article_apply_key")
+	if err != nil {
+		logrus.Error(err)
+	}
 }
