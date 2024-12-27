@@ -7,44 +7,22 @@ log:
   app: lanjun_server
   dir: logs
 db:
-  - username: root
-    password: 123456
-    host: 192.168.216.3
-    port: 3306
-    dbname: blog3
-    debug: false
-    source: mysql
-    timeout: 10s
-  - username: root
-    password: 123456
-    host: 192.168.216.3
-    port: 3306
-    dbname: blog3
-    debug: false
-    source: mysql
-    timeout: 10s
-river:
-  enable: true
-  server_id: 1001
-  flavor: mysql
-  data_dir: ./var
-  source:
-    - schema: blog3
-      tables:
-        - articles
-  rule:
-    - schema: blog3
-      table: articles
-      index: article_index
-      type: _doc
-      field:
-        tag_list: tags,list
-  bulk_size: 128
-es:
-  addr: 192.168.216.3:9200
-  username:
-  password:
-  is_https:
+- username: root
+  password: "123456"
+  host: 192.168.216.3
+  port: 3306
+  dbname: blog3
+  debug: false
+  source: mysql
+  timeout: 10s
+- username: root
+  password: "123456"
+  host: 192.168.216.3
+  port: 3306
+  dbname: blog3
+  debug: false
+  source: mysql
+  timeout: 10s
 jwt:
   expire: 356
   secret: 黑夜如幕，星光灿烂
@@ -119,3 +97,173 @@ upload:
   - webp
   - gif
   uploadDir: images001
+es:
+  username: ""
+  password: ""
+  addr: 192.168.216.3:9200
+  is_https: false
+river:
+  enable: true
+  server_id: 1001
+  flavor: mysql
+  data_dir: ./var
+  source:
+  - schema: blog3
+    tables:
+    - articles
+  rule:
+  - schema: blog3
+    table: articles
+    index: article_index
+    type: _doc
+    parent: ""
+    id: []
+    field:
+      tag_list: tags,list
+    tableinfo:
+      schema: blog3
+      name: articles
+      columns:
+      - name: id
+        type: 1
+        collation: ""
+        rawtype: bigint(20) unsigned
+        isauto: true
+        isunsigned: true
+        enumvalues: []
+        setvalues: []
+      - name: created_at
+        type: 6
+        collation: ""
+        rawtype: datetime(3)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: updated_at
+        type: 6
+        collation: ""
+        rawtype: datetime(3)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: title
+        type: 5
+        collation: utf8mb4_general_ci
+        rawtype: varchar(32)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: abstract
+        type: 5
+        collation: utf8mb4_general_ci
+        rawtype: varchar(256)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: content
+        type: 5
+        collation: utf8mb4_general_ci
+        rawtype: longtext
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: category_id
+        type: 1
+        collation: ""
+        rawtype: bigint(20) unsigned
+        isauto: false
+        isunsigned: true
+        enumvalues: []
+        setvalues: []
+      - name: tags
+        type: 5
+        collation: utf8mb4_general_ci
+        rawtype: longtext
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: cover
+        type: 5
+        collation: utf8mb4_general_ci
+        rawtype: varchar(256)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: user_id
+        type: 1
+        collation: ""
+        rawtype: bigint(20) unsigned
+        isauto: false
+        isunsigned: true
+        enumvalues: []
+        setvalues: []
+      - name: look_count
+        type: 1
+        collation: ""
+        rawtype: bigint(20)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: digg_count
+        type: 1
+        collation: ""
+        rawtype: bigint(20)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: comment_count
+        type: 1
+        collation: ""
+        rawtype: bigint(20)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: collect_count
+        type: 1
+        collation: ""
+        rawtype: bigint(20)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: open_comment
+        type: 1
+        collation: ""
+        rawtype: tinyint(1)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      - name: status
+        type: 1
+        collation: ""
+        rawtype: tinyint(4)
+        isauto: false
+        isunsigned: false
+        enumvalues: []
+        setvalues: []
+      indexes:
+      - name: PRIMARY
+        columns:
+        - id
+        cardinality:
+        - 2
+      pkcolumns:
+      - 0
+      unsignedcolumns:
+      - 0
+      - 6
+      - 9
+    filter: []
+    pipeline: ""
+  bulk_size: 128

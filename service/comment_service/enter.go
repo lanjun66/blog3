@@ -88,6 +88,9 @@ type CommentResponse struct {
 }
 
 func GetCommentTreeV3(id uint) (res *CommentResponse) {
+	return getCommentTreeV3(id, 1)
+}
+func getCommentTreeV3(id uint, line int) (res *CommentResponse) {
 	model := &models.Comment{
 		Models: models.Models{ID: id},
 	}
@@ -105,8 +108,11 @@ func GetCommentTreeV3(id uint) (res *CommentResponse) {
 		ApplyCount:   0,
 		SubComments:  make([]*CommentResponse, 0),
 	}
+	if line >= global.Config.Site.Article.CommentLine {
+		return
+	}
 	for _, commentModel := range model.SubCommentList {
-		res.SubComments = append(res.SubComments, GetCommentTreeV3(commentModel.ID))
+		res.SubComments = append(res.SubComments, getCommentTreeV3(commentModel.ID, line+1))
 	}
 	return
 }
