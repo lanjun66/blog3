@@ -17,3 +17,8 @@ type IDRequest struct {
 type RemoveRequest struct {
 	IDList []uint `json:"IDList"`
 }
+
+type OptionResponse[T any] struct {
+	Label string `json:"label"`
+	Value T      `json:"value"`
+}

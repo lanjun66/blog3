@@ -131,3 +131,11 @@ func (ArticleApi) CategoryRemoveView(c *gin.Context) {
 	msg := fmt.Sprintf("删除分类成功，共删除%d条", len(list))
 	res.OkWithMsg(msg, c)
 }
+
+func (ArticleApi) CategoryOptionsView(c *gin.Context) {
+	claims := jwts.GetClaims(c)
+	var list []models.OptionResponse[uint]
+	global.DB.Model(models.Category{}).Where("user_id = ?", claims.UserID).
+		Select("id as value", "title as label").Scan(&list)
+	res.OkWithData(list, c)
+}
