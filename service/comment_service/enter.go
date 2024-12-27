@@ -4,6 +4,7 @@ package comment_service
 import (
 	"server/global"
 	"server/models"
+	"time"
 )
 
 // GetRootComment 获取一个跟评论
@@ -54,6 +55,44 @@ func GetCommentList(id uint) (list []models.Comment) {
 	for _, comment := range model.SubCommentList {
 		subList := GetCommentList(comment.ID)
 		list = append(list, subList...)
+	}
+	return
+}
+
+type CommentResponse struct {
+	ID           uint               `json:"id"`
+	CreatedAt    time.Time          `json:"createdAt"`
+	Content      string             `json:"content"`
+	UserID       uint               `json:"userID"`
+	UserNickname string             `json:"userNickname"`
+	UserAvatar   string             `json:"userAvatar"`
+	ArticleID    uint               `json:"articleID"`
+	ParentID     *uint              `json:"parentID"`
+	DiggCount    int                `json:"diggCount"`
+	ApplyCount   int                `json:"applyCount"`
+	SubComments  []*CommentResponse `json:"subComments"`
+}
+
+func GetCommentTreeV3(id uint) (res *CommentResponse) {
+	model := &models.Comment{
+		Models: models.Models{ID: id},
+	}
+	global.DB.Preload("User").Preload("SubCommentList").Take(model)
+	res = &CommentResponse{
+		ID:           model.ID,
+		CreatedAt:    model.CreatedAt,
+		Content:      model.Content,
+		UserID:       model.UserID,
+		UserNickname: model.User.Nickname,
+		UserAvatar:   model.User.Avatar,
+		ArticleID:    model.ArticleID,
+		ParentID:     model.ParentID,
+		DiggCount:    model.DiggCount,
+		ApplyCount:   0,
+		SubComments:  make([]*CommentResponse, 0),
+	}
+	for _, commentModel := range model.SubCommentList {
+		res.SubComments = append(res.SubComments, GetCommentTreeV3(commentModel.ID))
 	}
 	return
 }
