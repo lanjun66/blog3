@@ -1,4 +1,4 @@
-// api/article_api/article_dig.go
+// api/article_api/article_digg.go
 package article_api
 
 import (

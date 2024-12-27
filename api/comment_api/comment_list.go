@@ -9,6 +9,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_comment"
 	"server/utils/jwts"
 	"time"
 )
@@ -69,7 +70,7 @@ func (CommentApi) CommentListView(c *gin.Context) {
 			ArticleID:    model.ArticleID,
 			ArticleTitle: model.Article.Title,
 			ArticleCover: model.Article.Cover,
-			DiggCount:    model.DiggCount,
+			DiggCount:    model.DiggCount + redis_comment.GetCacheDigg(model.ID),
 		})
 	}
 	res.OkWithList(list, count, c)

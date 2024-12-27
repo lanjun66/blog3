@@ -11,15 +11,18 @@ import (
 
 func SyncComment() {
 	ApplyMap := redis_comment.GetAllCacheApply()
+	DiggMap := redis_comment.GetAllCacheDigg()
 	var list []models.Comment
 	global.DB.Find(&list)
 	for _, model := range list {
 		apply := ApplyMap[model.ID]
-		if apply == 0 {
+		digg := DiggMap[model.ID]
+		if apply == 0 || digg == 0 {
 			continue
 		}
 		err := global.DB.Model(&model).Updates(map[string]any{
 			"apply_count": gorm.Expr("apply_count + ?", apply),
+			"digg_count":  gorm.Expr("digg_count + ?", digg),
 		}).Error
 		if err != nil {
 			logrus.Errorf("更新失败:%v", err)

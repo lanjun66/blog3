@@ -10,7 +10,8 @@ import (
 type commentCacheType string
 
 const (
-	commentCacheApply commentCacheType = "article_apply_key"
+	commentCacheApply commentCacheType = "comment_apply_key"
+	commentCacheDigg  commentCacheType = "comment_digg_key"
 )
 
 func set(t commentCacheType, commentID uint, n int) {
@@ -22,7 +23,9 @@ func set(t commentCacheType, commentID uint, n int) {
 func SetCacheApply(commentID uint, n int) {
 	set(commentCacheApply, commentID, n)
 }
-
+func SetCacheDigg(commentID uint, n int) {
+	set(commentCacheDigg, commentID, n)
+}
 func get(t commentCacheType, commentID uint) int {
 	num, _ := global.Redis.HGet(string(t), strconv.Itoa(int(commentID))).Int()
 	return num
@@ -45,12 +48,17 @@ func GetAll(t commentCacheType) (mps map[uint]int) {
 func GetCacheApply(commentID uint) int {
 	return get(commentCacheApply, commentID)
 }
+func GetCacheDigg(commentID uint) int {
+	return get(commentCacheDigg, commentID)
+}
 func GetAllCacheApply() (mps map[uint]int) {
 	return GetAll(commentCacheApply)
 }
-
+func GetAllCacheDigg() (mps map[uint]int) {
+	return GetAll(commentCacheDigg)
+}
 func Clear() {
-	err := global.Redis.Del("article_apply_key")
+	err := global.Redis.Del("comment_apply_key", "comment_digg_key")
 	if err != nil {
 		logrus.Error(err)
 	}
