@@ -87,6 +87,16 @@ func (ArticleApi) CollectListView(c *gin.Context) {
 		}
 		cr.UserID = claims.UserID
 	case 2:
+		var userConf models.UserConf
+		err := global.DB.Take(&userConf, "user_id = ? ", cr.UserID).Error
+		if err != nil {
+			res.FailWithMsg("用户不存在", c)
+			return
+		}
+		if !userConf.PublicCollect {
+			res.FailWithMsg("用户未开启我的收藏", c)
+			return
+		}
 	case 3:
 		claims, err := jwts.ParseTokenByGin(c)
 		if err != nil {

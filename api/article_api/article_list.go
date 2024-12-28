@@ -21,6 +21,7 @@ type ArticleListRequest struct {
 	UserID     uint               `form:"userID" `
 	CategoryID *uint              `form:"categoryID" `
 	Status     enum.ArticleStatus `form:"status" `
+	CollectID  uint               `form:"collectID" `
 }
 
 type ArticleListResponse struct {
@@ -58,6 +59,22 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 		}
 		cr.Status = 0
 		cr.Order = ""
+		if cr.CollectID != 0 {
+			if cr.UserID == 0 {
+				res.FailWithMsg("请传入用户id", c)
+				return
+			}
+			var userConf models.UserConf
+			err := global.DB.Take(&userConf, "user_id = ? ", cr.UserID).Error
+			if err != nil {
+				res.FailWithMsg("用户不存在", c)
+				return
+			}
+			if !userConf.PublicCollect {
+				res.FailWithMsg("用户未开启我的收藏", c)
+				return
+			}
+		}
 	case 2: // 自己查自己
 		claims, err := jwts.ParseTokenByGin(c)
 		if err != nil {
