@@ -2,6 +2,7 @@
 package article_api
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"server/common/res"
@@ -89,4 +90,16 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 	redis_article.SetCacheCollect(cr.ArticleID, false)
 	global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count - 1"))
 	return
+}
+
+func (ArticleApi) ArticleCollectPatchRemoveView(c *gin.Context) {
+	var cr = middleware.GetBind[models.RemoveRequest](c)
+	claims := jwts.GetClaims(c)
+	var userCollectList []models.UserArticleCollect
+	global.DB.Find(&userCollectList, "id in ? and user_id = ?", cr.IDList, claims.UserID)
+	if len(userCollectList) > 0 {
+		global.DB.Delete(&userCollectList)
+	}
+	msg := fmt.Sprintf("批量移除文章%d条", len(userCollectList))
+	res.OkWithMsg(msg, c)
 }

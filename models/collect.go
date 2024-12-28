@@ -1,7 +1,10 @@
 // models/collect.go
 package models
 
-import "time"
+import (
+	"gorm.io/gorm"
+	"server/service/redis_service/redis_article"
+)
 
 // Collect 收藏夹
 type Collect struct {
@@ -17,11 +20,16 @@ type Collect struct {
 
 // 文章收藏表
 type UserArticleCollect struct {
-	UserID    uint      `gorm:"uniqueIndex:idx_name" json:"userID"`
-	User      User      `gorm:"foreignKey:UserID" json:"-"`
-	ArticleID uint      `gorm:"uniqueIndex:idx_name" json:"articleID"`
-	Article   Article   `gorm:"foreignKey:ArticleID" json:"-"`
-	CollectID uint      `gorm:"uniqueIndex:idx_name" json:"collectID"` // 收藏夹id
-	Collect   Collect   `gorm:"foreignKey:CollectID" json:"-"`         // 属于哪一个收藏夹
-	CreatedAt time.Time // 收藏时间
+	Models
+	UserID    uint    `gorm:"uniqueIndex:idx_name" json:"userID"`
+	User      User    `gorm:"foreignKey:UserID" json:"-"`
+	ArticleID uint    `gorm:"uniqueIndex:idx_name" json:"articleID"`
+	Article   Article `gorm:"foreignKey:ArticleID" json:"-"`
+	CollectID uint    `gorm:"uniqueIndex:idx_name" json:"collectID"` // 收藏夹id
+	Collect   Collect `gorm:"foreignKey:CollectID" json:"-"`         // 属于哪一个收藏夹
+}
+
+func (u *UserArticleCollect) BeforeDelete(db *gorm.DB) (err error) {
+	redis_article.SetCacheCollect(u.ArticleID, false)
+	return
 }
