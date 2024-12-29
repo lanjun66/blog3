@@ -81,3 +81,20 @@ func InsertDiggCommentMessage(model models.CommentDigg) {
 		logrus.Error(err)
 	}
 }
+
+// InsertCollectArticleMessage 收藏文章消息
+func InsertCollectArticleMessage(model models.UserArticleCollect) {
+	global.DB.Preload("User").Preload("Article").Take(&model)
+	err := global.DB.Create(&models.Message{
+		Type:               enum.CollectArticleMessageType,
+		RevUserID:          model.Article.UserID,
+		ActionUserID:       model.UserID,
+		ActionUserNickname: model.User.Nickname,
+		ActionUserAvatar:   model.User.Avatar,
+		ArticleID:          model.ArticleID,
+		ArticleTitle:       model.Article.Title,
+	}).Error
+	if err != nil {
+		logrus.Error(err)
+	}
+}

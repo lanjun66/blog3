@@ -10,6 +10,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/message_service"
 	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 )
@@ -60,11 +61,12 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 	}).Take(&articleCollect).Error
 	if err != nil {
 		// 收藏
-		err = global.DB.Create(&models.UserArticleCollect{
+		model := models.UserArticleCollect{
 			UserID:    claims.UserID,
 			ArticleID: cr.ArticleID,
 			CollectID: cr.CollectionID,
-		}).Error
+		}
+		err = global.DB.Create(&model).Error
 		if err != nil {
 			res.FailWithMsg("收藏失败", c)
 			return
@@ -72,6 +74,7 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 		res.OkWithMsg("收藏成功", c)
 		// 对收藏夹进行加1
 		redis_article.SetCacheCollect(cr.ArticleID, true)
+		go message_service.InsertCollectArticleMessage(model)
 		global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count + 1"))
 		return
 	}
