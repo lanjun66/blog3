@@ -30,13 +30,20 @@ func (u *User) CodeAge() int {
 
 // 在 models.User 中添加方法
 func (u *User) AfterCreate(tx *gorm.DB) (err error) {
-	userConf := UserConf{
-		UserID: u.ID,
-	}
-	if err = tx.Create(&userConf).Error; err != nil {
-		return err
-	}
-	return nil
+	err = tx.Create(&UserConf{
+		UserID:        u.ID,
+		PublicCollect: true,
+		PublicFollow:  true,
+		PublicFans:    true,
+		HomeStyleID:   1,
+	}).Error
+	err = tx.Create(&UserMessageConf{
+		UserID:               u.ID,
+		PublicCommentMessage: true,
+		PublicDiggMessage:    true,
+		PublicPrivateChat:    true,
+	}).Error
+	return err
 }
 
 type UserConf struct {

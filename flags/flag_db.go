@@ -25,6 +25,9 @@ func FlagDB() {
 		&models.GlobalNotification{},
 		&models.Image{},
 		&models.CommentDigg{},
+		&models.Message{},         // 站内信表
+		&models.UserMessageConf{}, //用户消息配置表
+
 	)
 	if err != nil {
 		logrus.Errorf("数据库迁移失败 %v", err)
