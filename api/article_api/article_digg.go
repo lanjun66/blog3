@@ -8,6 +8,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/message_service"
 	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 )
@@ -27,15 +28,18 @@ func (ArticleApi) ArticleDigView(c *gin.Context) {
 	err = global.DB.Model(models.ArticleDigg{}).Take(&userDiggArticle, "user_id = ? and article_id = ?", claims.UserID, article.ID).Error
 	if err != nil {
 		// 点赞
-		err = global.DB.Create(&models.ArticleDigg{
+		model := models.ArticleDigg{
 			UserID:    claims.UserID,
 			ArticleID: cr.ID,
-		}).Error
+		}
+		err = global.DB.Create(&model).Error
 		if err != nil {
 			res.FailWithMsg("点赞失败", c)
 			return
 		}
 		redis_article.SetCacheDigg(cr.ID, true)
+		// 给文章拥有者发消息
+		go message_service.InsertDiggMessage(model)
 		res.OkWithMsg("点赞成功", c)
 		return
 	}
