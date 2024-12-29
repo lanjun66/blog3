@@ -49,6 +49,10 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 			model.RootParentID = &parentList[len(parentList)-1].ID
 			for _, comment := range parentList {
 				redis_comment.SetCacheApply(comment.ID, 1)
+				// 给父评论发消息
+				defer func() {
+					go message_service.InsertApplyMessage(model)
+				}()
 			}
 		}
 	}

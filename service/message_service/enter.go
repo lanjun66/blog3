@@ -8,11 +8,32 @@ import (
 	"server/models/enum"
 )
 
+// InsertCommentMessage 插入一条评论消息
 func InsertCommentMessage(model models.Comment) {
+	// TODO :回复评论和自己是同一个人，需要通知吗
 	global.DB.Preload("User").Preload("Article").Take(&model)
 	err := global.DB.Create(&models.Message{
-		Type:               enum.CommentMessageType,
+		Type:               enum.ApplyMessageType,
 		RevUserID:          model.Article.UserID,
+		ActionUserID:       model.UserID,
+		ActionUserNickname: model.User.Nickname,
+		ActionUserAvatar:   model.User.Avatar,
+		Content:            model.Article.Content,
+		ArticleID:          model.ArticleID,
+		ArticleTitle:       model.Article.Title,
+		CommentID:          model.ID,
+	}).Error
+	if err != nil {
+		logrus.Error(err)
+	}
+}
+
+// InsertApplyMessage 插入一条评论回复消息
+func InsertApplyMessage(model models.Comment) {
+	global.DB.Preload("ParentModel").Preload("User").Preload("Article").Take(&model)
+	err := global.DB.Create(&models.Message{
+		Type:               enum.CommentMessageType,
+		RevUserID:          model.ParentModel.UserID,
 		ActionUserID:       model.UserID,
 		ActionUserNickname: model.User.Nickname,
 		ActionUserAvatar:   model.User.Avatar,
