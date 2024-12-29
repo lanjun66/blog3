@@ -9,6 +9,7 @@ import (
 	"server/api/image_api"
 	"server/api/log_api"
 	"server/api/site_api"
+	"server/api/site_msg_api"
 	"server/api/user_api"
 )
 
@@ -21,6 +22,7 @@ type Api struct {
 	UserApi    user_api.UserApi
 	ArticleApi article_api.ArticleApi
 	CommentApi comment_api.CommentApi
+	SiteMsgApi site_msg_api.SiteMsgApi
 }
 
 var APP = Api{}
