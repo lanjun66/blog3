@@ -98,3 +98,18 @@ func InsertCollectArticleMessage(model models.UserArticleCollect) {
 		logrus.Error(err)
 	}
 }
+
+// InsertSystemMessage 系统通知消息
+func InsertSystemMessage(revUserID uint, title string, content string, linkTitle string, linkHref string) {
+	err := global.DB.Create(&models.Message{
+		Type:      enum.SystemMessageType,
+		RevUserID: revUserID,
+		Title:     title,
+		Content:   content,
+		LinkTitle: linkTitle,
+		LinkHref:  linkHref,
+	}).Error
+	if err != nil {
+		logrus.Error(err)
+	}
+}

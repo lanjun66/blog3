@@ -8,6 +8,7 @@ import (
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/service/message_service"
 )
 
 func (ArticleApi) ArticleRemoveAdminView(c *gin.Context) {
@@ -15,6 +16,9 @@ func (ArticleApi) ArticleRemoveAdminView(c *gin.Context) {
 	var list []models.Article
 	global.DB.Find(&list, "id in ?", cr.IDList)
 	if len(list) > 0 {
+		for _, model := range list {
+			go message_service.InsertSystemMessage(model.UserID, "管理员删除了你的文章", fmt.Sprintf("%s 内容不符合社区规范", model.Title), "", "")
+		}
 		err := global.DB.Delete(&list).Error
 		if err != nil {
 			res.FailWithMsg("文章删除失败", c)

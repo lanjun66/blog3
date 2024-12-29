@@ -10,6 +10,7 @@ import (
 	"server/models"
 	"server/models/enum"
 	"server/service/comment_service"
+	"server/service/message_service"
 	"server/service/redis_service/redis_comment"
 	"server/utils/jwts"
 )
@@ -30,6 +31,7 @@ func (CommentApi) CommentRemoveApi(c *gin.Context) {
 			return
 		}
 	}
+	go message_service.InsertSystemMessage(model.UserID, "管理员删除了你的评论", fmt.Sprintf("%s 内容不符合社区规范", model.Content), "", "")
 	// 找子评论，找所有评论数的父评论
 	subList := comment_service.GetCommentList(model.ID)
 	if model.ParentID != nil {
