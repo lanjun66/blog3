@@ -9,6 +9,7 @@ import (
 	"server/models"
 	"server/models/enum"
 	"server/service/comment_service"
+	"server/service/message_service"
 	"server/service/redis_service/redis_article"
 	"server/service/redis_service/redis_comment"
 	"server/utils/jwts"
@@ -56,6 +57,7 @@ func (CommentApi) CommentCreateView(c *gin.Context) {
 		res.FailWithMsg("评论发送失败", c)
 		return
 	}
+	go message_service.InsertCommentMessage(model)
 	redis_article.SetCacheComment(cr.ArticleID, 1)
 	res.OkWithMsg("发布评论成功", c)
 }
