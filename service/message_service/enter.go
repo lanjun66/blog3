@@ -63,3 +63,21 @@ func InsertDiggMessage(model models.ArticleDigg) {
 		logrus.Error(err)
 	}
 }
+
+// InsertDiggMessage 点赞文章评论消息
+func InsertDiggCommentMessage(model models.CommentDigg) {
+	global.DB.Preload("Comment.Article").Preload("User").Take(&model)
+	err := global.DB.Create(&models.Message{
+		Type:               enum.DiggCommentMessageType,
+		RevUserID:          model.Comment.UserID,
+		ActionUserID:       model.UserID,
+		ActionUserNickname: model.User.Nickname,
+		ActionUserAvatar:   model.User.Avatar,
+		Content:            model.Comment.Content,
+		ArticleID:          model.Comment.ArticleID,
+		ArticleTitle:       model.Comment.Article.Title,
+	}).Error
+	if err != nil {
+		logrus.Error(err)
+	}
+}
