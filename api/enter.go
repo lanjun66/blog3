@@ -6,6 +6,7 @@ import (
 	"server/api/banner_api"
 	"server/api/captcha_api"
 	"server/api/comment_api"
+	"server/api/focus_api"
 	"server/api/global_notification_api"
 	"server/api/image_api"
 	"server/api/log_api"
@@ -25,6 +26,7 @@ type Api struct {
 	CommentApi            comment_api.CommentApi
 	SiteMsgApi            site_msg_api.SiteMsgApi
 	GlobalNotificationApi global_notification_api.GlobalNotificationApi
+	FocusApi              focus_api.FocusApi
 }
 
 var APP = Api{}
