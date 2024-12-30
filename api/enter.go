@@ -6,6 +6,7 @@ import (
 	"server/api/banner_api"
 	"server/api/captcha_api"
 	"server/api/comment_api"
+	"server/api/global_notification_api"
 	"server/api/image_api"
 	"server/api/log_api"
 	"server/api/site_api"
@@ -14,15 +15,16 @@ import (
 )
 
 type Api struct {
-	SiteApi    site_api.SiteApi
-	LogApi     log_api.LogApi
-	ImageApi   image_api.ImageApi
-	BannerApi  banner_api.BannerApi
-	CaptchaApi captcha_api.CaptchaApi
-	UserApi    user_api.UserApi
-	ArticleApi article_api.ArticleApi
-	CommentApi comment_api.CommentApi
-	SiteMsgApi site_msg_api.SiteMsgApi
+	SiteApi               site_api.SiteApi
+	LogApi                log_api.LogApi
+	ImageApi              image_api.ImageApi
+	BannerApi             banner_api.BannerApi
+	CaptchaApi            captcha_api.CaptchaApi
+	UserApi               user_api.UserApi
+	ArticleApi            article_api.ArticleApi
+	CommentApi            comment_api.CommentApi
+	SiteMsgApi            site_msg_api.SiteMsgApi
+	GlobalNotificationApi global_notification_api.GlobalNotificationApi
 }
 
 var APP = Api{}
