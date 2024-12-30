@@ -28,6 +28,7 @@ func FlagDB() {
 		&models.Message{},                // 站内信表
 		&models.UserMessageConf{},        //用户消息配置表
 		&models.UserGlobalNotification{}, //用户全局消息表
+		&models.UserFocus{},              //好友关系表
 
 	)
 	if err != nil {
