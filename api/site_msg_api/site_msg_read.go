@@ -48,7 +48,7 @@ func (SiteMsgApi) SiteMsgReadView(c *gin.Context) {
 		typeList = append(typeList, enum.SystemMessageType)
 	}
 	var msgList []models.Message
-	global.DB.Debug().Find(&msgList, "rev_user_id = ? and type in ? and is_read = ?", claims.UserID, typeList, false)
+	global.DB.Find(&msgList, "rev_user_id = ? and type in ? and is_read = ?", claims.UserID, typeList, false)
 
 	if len(msgList) > 0 {
 		global.DB.Model(&msgList).Update("is_read", true)

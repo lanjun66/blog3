@@ -66,7 +66,7 @@ func ListQuery[T any](model T, options Options) (list []T, count int, err error)
 	}
 	// 查总数
 	var _c int64
-	global.DB.Model(model).Count(&_c)
+	query.Count(&_c)
 	count = int(_c)
 
 	// 分页
