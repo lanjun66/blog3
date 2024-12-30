@@ -16,4 +16,6 @@ func SiteMsgRouter(r *gin.RouterGroup) {
 	r.GET("site_msg/conf", middleware.AuthMiddleware, app.UserSiteMessageConfView)
 	r.PUT("site_msg/conf", middleware.AuthMiddleware, middleware.BindJsonMiddleware[site_msg_api.UserMessageUpdateRequest], app.UserSiteMessageConfUpdateView)
 
+	r.GET("site_msg/user", middleware.AuthMiddleware, app.UserMsgView)
+
 }
