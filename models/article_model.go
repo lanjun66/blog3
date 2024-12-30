@@ -67,6 +67,7 @@ func (a *Article) BeforeDelete(db *gorm.DB) (err error) {
 // 文章点赞表
 
 type ArticleDigg struct {
+	Models
 	UserID    uint      `gorm:"uniqueIndex:idx_name" json:"userID"`
 	User      User      `gorm:"foreignKey:UserID" json:"-"` // 用户信息，外键
 	ArticleID uint      `gorm:"uniqueIndex:idx_name" json:"articleID"`
