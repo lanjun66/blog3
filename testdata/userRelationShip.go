@@ -1,0 +1,20 @@
+// testdata/userRelationShip.go
+package main
+
+import (
+	"fmt"
+	"server/core"
+	"server/flags"
+	"server/global"
+	"server/models"
+)
+
+func main() {
+	flags.Parse()
+	// ReadConf读取配置文件
+	global.Config = core.ReadConf()
+	core.InitLogrus()
+	// 连接数据库
+	global.DB = core.InitDB()
+	fmt.Println(models.CalUserRelationShip(1, 4))
+}
