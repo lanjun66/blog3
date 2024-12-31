@@ -63,7 +63,7 @@ type FocusUserListResponse struct {
 
 func (FocusApi) FocusUserListView(c *gin.Context) {
 	cr := middleware.GetBind[FocusUserListRequest](c)
-	claims := jwts.GetClaims(c)
+
 	if cr.UserID != 0 {
 		// 传用户id,查这个人关注的用户列表
 		var userConf models.UserConf
@@ -77,6 +77,11 @@ func (FocusApi) FocusUserListView(c *gin.Context) {
 			return
 		}
 	} else {
+		claims, err := jwts.ParseTokenByGin(c)
+		if err != nil || claims == nil {
+			res.FailWithMsg("请登录", c)
+			return
+		}
 		cr.UserID = claims.UserID
 	}
 	_list, count, _ := common.ListQuery(models.UserFocus{
@@ -95,6 +100,57 @@ func (FocusApi) FocusUserListView(c *gin.Context) {
 			FocusUserAvatar:   model.FocusUser.Avatar,
 			FocusUserAbstract: model.FocusUser.Abstract,
 			CreatedAt:         model.CreatedAt,
+		})
+	}
+	res.OkWithList(list, count, c)
+}
+
+type FansUserListResponse struct {
+	FansUserID       uint      `json:"fansUserID"`
+	FansUserNickname string    `json:"fansUserNickname"`
+	FansUserAvatar   string    `json:"fansUserAvatar"`
+	FansUserAbstract string    `json:"fansUserAbstract"`
+	CreatedAt        time.Time `json:"createdAt"`
+}
+
+func (FocusApi) FansUserListView(c *gin.Context) {
+	cr := middleware.GetBind[FocusUserListRequest](c)
+	if cr.UserID != 0 {
+		// 传用户id,查这个人的粉丝列表
+		var userConf models.UserConf
+		err := global.DB.Take(&userConf, "user_id = ?", cr.UserID).Error
+		if err != nil {
+			res.FailWithMsg("用户配置信息不存在", c)
+			return
+		}
+		if !userConf.PublicFans {
+			res.FailWithMsg("此用户未公开我的粉丝", c)
+			return
+		}
+	} else {
+		claims, err := jwts.ParseTokenByGin(c)
+		if err != nil || claims == nil {
+			res.FailWithMsg("请登录", c)
+			return
+		}
+		cr.UserID = claims.UserID
+	}
+	_list, count, _ := common.ListQuery(models.UserFocus{
+		FocusUserID: cr.UserID,
+		UserID:      cr.FocusUserID,
+	}, common.Options{
+		PageInfo: cr.PageInfo,
+		Preloads: []string{"User"},
+	})
+
+	var list = make([]FansUserListResponse, 0)
+	for _, model := range _list {
+		list = append(list, FansUserListResponse{
+			FansUserID:       model.UserID,
+			FansUserNickname: model.User.Nickname,
+			FansUserAvatar:   model.User.Avatar,
+			FansUserAbstract: model.User.Abstract,
+			CreatedAt:        model.CreatedAt,
 		})
 	}
 	res.OkWithList(list, count, c)
