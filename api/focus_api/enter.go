@@ -155,3 +155,30 @@ func (FocusApi) FansUserListView(c *gin.Context) {
 	}
 	res.OkWithList(list, count, c)
 }
+
+// UnFocusUserView  取消关注用户
+func (FocusApi) UnFocusUserView(c *gin.Context) {
+	cr := middleware.GetBind[FocusUserRequest](c)
+	claims := jwts.GetClaims(c)
+	if cr.FocusUserID == claims.UserID {
+		res.FailWithMsg("您时刻都在关注自己", c)
+		return
+	}
+	var user models.User
+	err := global.DB.Take(&user, cr.FocusUserID).Error
+	if err != nil {
+		res.FailWithMsg("取关用户不存在", c)
+		return
+	}
+	// 查之前是否已经关注过他
+	var focus models.UserFocus
+	err = global.DB.Take(&focus, "user_id = ? and focus_user_id = ?", claims.UserID, cr.FocusUserID).Error
+	if err != nil {
+		res.FailWithMsg("未关注此用户", c)
+		return
+	}
+	// 取消关注
+	global.DB.Delete(&focus)
+	res.OkWithMsg("取消关注成功", c)
+	return
+}
