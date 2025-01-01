@@ -8,6 +8,7 @@ import (
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/models/enum"
 	"server/utils/jwts"
 )
 
@@ -15,7 +16,9 @@ type ChatApi struct{}
 
 type ChatListRequest struct {
 	common.PageInfo
-	UserID uint `form:"userID" binding:"required"`
+	SendUserID uint `form:"sendUserID"`
+	RevUserID  uint `form:"revUserID" binding:"required"`
+	Type       int8 `form:"type" binding:"required,oneof=1 2"`
 }
 
 type ChatListResponse struct {
@@ -24,14 +27,36 @@ type ChatListResponse struct {
 	SendUserAvatar   string `json:"sendUserAvatar"`
 	RevUserNickname  string `json:"revUserNickname"`
 	RevUserAvatar    string `json:"revUserAvatar"`
-	IsMe             bool   `json:"isMe"` // 是我发的
+	IsMe             bool   `json:"isMe"`   // 是我发的
+	IsRead           bool   `json:"isRead"` //消息是否已读
 }
 
 func (ChatApi) ChatListView(c *gin.Context) {
 	cr := middleware.GetBind[ChatListRequest](c)
 	claims := jwts.GetClaims(c)
+	var deleteIDList []uint
+	switch cr.Type {
+	case 1: // 前台用户调
+		cr.SendUserID = claims.UserID
+		// 找我删除的消息
+		global.DB.Model(models.UserChatAction{}).
+			Where("user_id = ? and is_delete = ?", claims.UserID, true).
+			Select("chat_id").Scan(&deleteIDList)
+	case 2:
+		if claims.Role != enum.AdminRole {
+			res.FailWithMsg("权限错误", c)
+			return
+		}
+		if cr.SendUserID == 0 {
+			res.FailWithMsg("SendUserID必填", c)
+			return
+		}
+	}
 	query := global.DB.Where("(send_user_id = ? and rev_user_id = ?) or (send_user_id = ? and rev_user_id = ?)",
-		cr.UserID, claims.UserID, claims.UserID, cr.UserID)
+		cr.SendUserID, cr.RevUserID, cr.RevUserID, cr.SendUserID)
+	if len(deleteIDList) > 0 {
+		query.Where("id not in ?", deleteIDList)
+	}
 	cr.Order = "created_at desc"
 	_list, count, _ := common.ListQuery(models.Chat{}, common.Options{
 		PageInfo: cr.PageInfo,
