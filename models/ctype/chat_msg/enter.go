@@ -6,7 +6,7 @@ type TextMsg struct {
 }
 
 type ImageMsg struct {
-	Href string `json:"href"`
+	Src string `json:"src"`
 }
 
 type MarkdownMsg struct {

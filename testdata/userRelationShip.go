@@ -2,11 +2,10 @@
 package main
 
 import (
-	"fmt"
 	"server/core"
 	"server/flags"
 	"server/global"
-	"server/models"
+	"server/service/chat_service"
 )
 
 func main() {
@@ -17,5 +16,7 @@ func main() {
 	// 连接数据库
 	global.DB = core.InitDB()
 	//fmt.Println(models.CalUserRelationShip(1, 4))
-	fmt.Println(models.CalUserPatchRelationShip(1, []uint{2, 3, 4}))
+	//fmt.Println(models.CalUserPatchRelationShip(1, []uint{2, 3, 4}))
+	chat_service.ToTextChat(1, 2, "你好")
+	chat_service.ToTextChat(2, 1, "hello")
 }
