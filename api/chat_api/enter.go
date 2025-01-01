@@ -35,6 +35,12 @@ func (ChatApi) ChatListView(c *gin.Context) {
 	cr := middleware.GetBind[ChatListRequest](c)
 	claims := jwts.GetClaims(c)
 	var deleteIDList []uint
+	var userChatActionList []models.UserChatAction
+	var chatReadMap = map[uint]bool{}
+	global.DB.Find(&userChatActionList, "user_id = ? and (is_delete = ? or is_delete is null)", cr.RevUserID, false)
+	for _, model := range userChatActionList {
+		chatReadMap[model.ChatID] = true
+	}
 	switch cr.Type {
 	case 1: // 前台用户调
 		cr.SendUserID = claims.UserID
@@ -71,6 +77,7 @@ func (ChatApi) ChatListView(c *gin.Context) {
 			SendUserAvatar:   model.SendUser.Avatar,
 			RevUserNickname:  model.RevUser.Nickname,
 			RevUserAvatar:    model.RevUser.Avatar,
+			IsRead:           chatReadMap[model.ID],
 		}
 		if model.SendUserID == claims.UserID {
 			item.IsMe = true
