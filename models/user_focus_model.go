@@ -30,3 +30,31 @@ func CalUserRelationShip(A, B uint) (t relationship_enum.Relationship) {
 	}
 	return relationship_enum.RelationFocus
 }
+
+func CalUserPatchRelationShip(A uint, BList []uint) (m map[uint]relationship_enum.Relationship) {
+	m = make(map[uint]relationship_enum.Relationship)
+	var userFocusList []UserFocus
+	global.DB.Find(&userFocusList,
+		"(user_id = ? and focus_user_id in ?) or (focus_user_id = ? and user_id in ?)",
+		A, BList, A, BList)
+
+	for _, B := range BList {
+		// B 与 A 关系
+		m[B] = relationship_enum.RelationStranger
+		var count int
+		for _, model := range userFocusList {
+			if model.FocusUserID == B {
+				m[B] = relationship_enum.RelationFocus
+				count++
+			}
+			if model.UserID == B {
+				m[B] = relationship_enum.RelationFans
+				count++
+			}
+		}
+		if count == 2 {
+			m[B] = relationship_enum.RelationFriend
+		}
+	}
+	return
+}

@@ -16,5 +16,6 @@ func main() {
 	core.InitLogrus()
 	// 连接数据库
 	global.DB = core.InitDB()
-	fmt.Println(models.CalUserRelationShip(1, 4))
+	//fmt.Println(models.CalUserRelationShip(1, 4))
+	fmt.Println(models.CalUserPatchRelationShip(1, []uint{2, 3, 4}))
 }
