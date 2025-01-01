@@ -29,7 +29,8 @@ func FlagDB() {
 		&models.UserMessageConf{},        //用户消息配置表
 		&models.UserGlobalNotification{}, //用户全局消息表
 		&models.UserFocus{},              //好友关系表
-
+		&models.Chat{},                   // 对话表
+		&models.UserChatAction{},         // 用户操作对话表
 	)
 	if err != nil {
 		logrus.Errorf("数据库迁移失败 %v", err)
