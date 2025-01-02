@@ -6,10 +6,12 @@ import (
 	"server/api"
 	"server/api/chat_api"
 	"server/middleware"
+	"server/models"
 )
 
 func ChatRouter(r *gin.RouterGroup) {
 	app := api.APP.ChatApi
 	r.GET("chat", middleware.AuthMiddleware, middleware.BindQueryMiddleware[chat_api.ChatListRequest], app.ChatListView)
 	r.GET("chat/session", middleware.AuthMiddleware, middleware.BindQueryMiddleware[chat_api.SessionListRequest], app.SessionListView)
+	r.DELETE("chat/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.UserChatDeleteView)
 }
