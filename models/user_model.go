@@ -28,6 +28,10 @@ func (u *User) CodeAge() int {
 	return int(math.Ceil(sub.Hours() / 24 / 365))
 }
 
+func (u User) GetID() uint {
+	return u.ID
+}
+
 // 在 models.User 中添加方法
 func (u *User) AfterCreate(tx *gorm.DB) (err error) {
 	err = tx.Create(&UserConf{

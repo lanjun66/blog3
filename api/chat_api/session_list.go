@@ -90,19 +90,13 @@ func (ChatApi) SessionListView(c *gin.Context) {
 		}
 	}
 
-	var userList []models.User
-	var chatList []models.Chat
-	global.DB.Find(&userList, "id in ?", userIDList)
-	global.DB.Find(&chatList, "id in ?", chatIDList)
+	userMap := common.ScanMapV2(models.User{}, common.ScanOptions{
+		Where: global.DB.Where("id in ?", userIDList),
+	})
+	chatMap := common.ScanMapV2(models.Chat{}, common.ScanOptions{
+		Where: global.DB.Where("id in ?", chatIDList),
+	})
 
-	var userMap = map[uint]models.User{}
-	for _, model := range userList {
-		userMap[model.ID] = model
-	}
-	var chatMap = map[uint]models.Chat{}
-	for _, model := range chatList {
-		chatMap[model.ID] = model
-	}
 	relationMap := focus_service.CalUserPatchRelationShip(claims.UserID, userIDList)
 	var list = make([]SessionListResponse, 0)
 	for _, table := range _list {
