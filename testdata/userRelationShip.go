@@ -17,7 +17,8 @@ func main() {
 	global.DB = core.InitDB()
 	//fmt.Println(models.CalUserRelationShip(1, 4))
 	//fmt.Println(models.CalUserPatchRelationShip(1, []uint{2, 3, 4}))
-	chat_service.ToTextChat(1, 3, "你好")
-	chat_service.ToTextChat(3, 1, "hello")
-	//chat_service.ToImageChat(1, 2, "fsdfsfff")
+	chat_service.ToTextChat(1, 2, "你好")
+	chat_service.ToTextChat(2, 1, "hello")
+	chat_service.ToImageChat(1, 2, "fsdfsfff")
+	chat_service.ToImageChat(1, 2, "fff")
 }
