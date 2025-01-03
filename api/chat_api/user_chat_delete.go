@@ -8,8 +8,20 @@ import (
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/models/ctype/chat_msg"
+	"server/models/enum/chat_msg_type"
 	"server/utils/jwts"
 )
+
+type ChatRequest struct {
+	RevUserID uint                  `json:"revUserID"` // 发给谁
+	MsgType   chat_msg_type.MsgType `json:"msgType"`   // 1文本 2图片 3markdown
+	Msg       chat_msg.ChatMsg      `json:"msg"`
+}
+
+type ChatResponse struct {
+	ChatListResponse
+}
 
 func (ChatApi) UserChatDeleteView(c *gin.Context) {
 	cr := middleware.GetBind[models.RemoveRequest](c)
