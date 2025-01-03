@@ -32,6 +32,12 @@ func (ChatApi) ChatView(c *gin.Context) {
 		return
 	}
 	userID := claims.UserID
+	var user models.User
+	err = global.DB.Take(&user, userID).Error
+	if err != nil {
+		res.FailWithMsg("用户不存在", c)
+		return
+	}
 	addr := conn.RemoteAddr().String()
 	addrMap, ok := OnlineMap[userID]
 	if !ok {
@@ -66,16 +72,30 @@ func (ChatApi) ChatView(c *gin.Context) {
 			res.SendConnFailWithMsg("接收人不存在", conn)
 			continue
 		}
+		// 先落库
+		model := models.Chat{
+			SendUserID: claims.UserID,
+			RevUserID:  revUser.ID,
+			MsgType:    req.MsgType,
+			Msg:        req.Msg,
+		}
+		err = global.DB.Create(&model).Error
+		if err != nil {
+			res.SendConnFailWithMsg("消息发送失败", conn)
+			continue
+		}
 		// 消息接收人，看看在不在线，在线发消息给对方
 		item := ChatResponse{
 			ChatListResponse: ChatListResponse{
-				Chat: models.Chat{
-					MsgType: req.MsgType,
-					Msg:     req.Msg,
-				},
+				Chat:             model,
+				SendUserNickname: user.Nickname,
+				SendUserAvatar:   user.Avatar,
+				RevUserNickname:  revUser.Nickname,
+				RevUserAvatar:    user.Avatar,
 			},
 		}
 		res.SendMsg(OnlineMap, req.RevUserID, item)
+		item.IsMe = true
 		res.SendConnOkWithMsg(item, conn)
 	}
 	defer conn.Close()
