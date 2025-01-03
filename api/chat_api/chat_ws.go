@@ -56,59 +56,27 @@ func (ChatApi) ChatView(c *gin.Context) {
 		var req ChatRequest
 		err2 := json.Unmarshal(p, &req)
 		if err2 != nil {
-			byteData, _ := json.Marshal(res.Response{
-				Code: 1002,
-				Msg:  "版本错误",
-			})
-			conn.WriteMessage(websocket.TextMessage, byteData)
+			res.SendConnFailWithMsg("参数错误", conn)
 			continue
 		}
 		// 判断接收人不存在
 		var revUser models.User
 		err = global.DB.Take(&revUser, req.RevUserID).Error
 		if err != nil {
-			byteData, _ := json.Marshal(res.Response{
-				Code: 1002,
-				Msg:  "接收人不存在",
-			})
-			conn.WriteMessage(websocket.TextMessage, byteData)
+			res.SendConnFailWithMsg("接收人不存在", conn)
 			continue
 		}
 		// 消息接收人，看看在不在线，在线发消息给对方
-		addrMap, ok := OnlineMap[req.RevUserID]
-		if ok {
-			// 发生给对方所有在线客户端
-			for _, w := range addrMap {
-				byteData, _ := json.Marshal(res.Response{
-					Code: 0,
-					Msg:  "成功",
-					Data: ChatResponse{
-						ChatListResponse: ChatListResponse{
-							Chat: models.Chat{
-								MsgType: req.MsgType,
-								Msg:     req.Msg,
-							},
-						},
-					},
-				})
-				w.WriteMessage(websocket.TextMessage, byteData)
-			}
-			// 给自己也发一份
-			byteData, _ := json.Marshal(res.Response{
-				Code: 0,
-				Msg:  "成功",
-				Data: ChatResponse{
-					ChatListResponse: ChatListResponse{
-						Chat: models.Chat{
-							MsgType: req.MsgType,
-							Msg:     req.Msg,
-						},
-					},
+		item := ChatResponse{
+			ChatListResponse: ChatListResponse{
+				Chat: models.Chat{
+					MsgType: req.MsgType,
+					Msg:     req.Msg,
 				},
-			})
-			conn.WriteMessage(websocket.TextMessage, byteData)
-			continue
+			},
 		}
+		res.SendMsg(OnlineMap, req.RevUserID, item)
+		res.SendConnOkWithMsg(item, conn)
 	}
 	defer conn.Close()
 	addrMap2, ok2 := OnlineMap[userID]
