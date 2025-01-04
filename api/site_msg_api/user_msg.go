@@ -3,6 +3,7 @@ package site_msg_api
 
 import (
 	"github.com/gin-gonic/gin"
+	"server/common"
 	"server/common/res"
 	"server/global"
 	"server/models"
@@ -33,8 +34,24 @@ func (SiteMsgApi) UserMsgView(c *gin.Context) {
 			data.SystemMsgCount++
 		}
 	}
-	// TODO：算未读私信总数
+	//算未读私信总数
+	var chatList []models.Chat
+	global.DB.Find(&chatList, "rev_user_id = ?", claims.UserID)
+	var chatIDList []uint
+	for _, chat := range chatList {
+		chatIDList = append(chatIDList, chat.ID)
+	}
+	chatAcMap := common.ScanMapV2(models.UserChatAction{}, common.ScanOptions{
+		Where: global.DB.Where("chat_id in ?", chatIDList),
+	})
 
+	for _, model := range chatList {
+		_, ok := chatAcMap[model.ID]
+		if !ok {
+			data.PrivateMsgCount++
+			continue
+		}
+	}
 	// 过滤删除的信息，取未读信息
 	var userReadMsgIDList []uint
 	global.DB.Model(models.UserGlobalNotification{}).
