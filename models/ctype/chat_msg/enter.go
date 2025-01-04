@@ -12,8 +12,13 @@ type ImageMsg struct {
 type MarkdownMsg struct {
 	Content string `json:"content"`
 }
+
+type MsgReadMsg struct {
+	ReadChatID uint `json:"readChatID"`
+}
 type ChatMsg struct {
 	TextMsg     *TextMsg     `json:"textMsg,omitempty"`
 	ImageMsg    *ImageMsg    `json:"imageMsg,omitempty"`
 	MarkdownMsg *MarkdownMsg `json:"markdownMsg,omitempty"`
+	MsgReadMsg  *MsgReadMsg  `json:"msgReadMsg,omitempty"`
 }

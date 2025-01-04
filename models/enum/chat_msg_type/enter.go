@@ -7,4 +7,5 @@ const (
 	TextMsgType MsgType = 1 + iota
 	ImageMsgType
 	MarkdownMsgType
+	MsgReadType
 )
