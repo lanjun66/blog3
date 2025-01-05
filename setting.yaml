@@ -98,6 +98,7 @@ upload:
   - gif
   uploadDir: images001
 es:
+  enable: false
   username: ""
   password: ""
   addr: 192.168.216.3:9200

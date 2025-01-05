@@ -8,6 +8,7 @@ type ES struct {
 	Password string `yaml:"password"`
 	Addr     string `yaml:"addr"`
 	IsHttps  bool   `yaml:"is_https"`
+	Enable   bool   `yaml:"enable"`
 }
 
 func (e ES) Url() string {

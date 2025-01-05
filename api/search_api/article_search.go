@@ -52,6 +52,49 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 		res.FailWithMsg("搜索类型错误", c)
 		return
 	}
+	topArticleIDList := getAdminTopArticleIDList()
+	if global.ESClient == nil {
+		where := global.DB.Where("")
+		if cr.Tag != "" {
+			where.Where("tags like ?", fmt.Sprintf("%%%s%%", cr.Tag))
+		}
+		var articleTopMap = map[uint]bool{}
+		for _, u := range topArticleIDList {
+			articleTopMap[u] = true
+		}
+		sortMap = map[int8]string{
+			0: "",
+			1: "created_at desc",
+			2: "comment_count desc",
+			3: "digg_count desc",
+			4: "collect_count desc",
+		}
+		sort, _ := sortMap[cr.Type]
+		cr.Order = sort
+		// 服务降级，用户可能未配置es
+		_list, count, _ := common.ListQuery(models.Article{}, common.Options{
+			Where:        where,
+			PageInfo:     cr.PageInfo,
+			Preloads:     []string{"Category", "User"},
+			Likes:        []string{"title", "abstract"},
+			DefaultOrder: sql.ConvertSliceOrderSql(topArticleIDList),
+		})
+		var list = make([]ArticleListResponse, 0)
+		for _, model := range _list {
+			item := ArticleListResponse{
+				Article:      model,
+				AdminTop:     articleTopMap[model.ID],
+				UserNickName: model.User.Nickname,
+				UserAvatar:   model.User.Avatar,
+			}
+			if model.Category != nil {
+				item.CategoryTitle = &model.Category.Title
+			}
+			list = append(list, item)
+		}
+		res.OkWithList(list, count, c)
+		return
+	}
 	query := elastic.NewBoolQuery()
 	if cr.Key != "" {
 		query.Should(
@@ -69,11 +112,7 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 	query.Must(elastic.NewTermQuery("status", 3))
 	// 把管理员置顶的文章查出来
 	var articleIDList []uint
-	var userIDList []uint
-	var topArticleIDList []uint
 	var articleTopMap = map[uint]bool{}
-	global.DB.Model(models.User{}).Where("role = ?", enum.AdminRole).Select("id").Scan(&userIDList)
-	global.DB.Model(models.UserTopArticle{}).Where("user_id in  ?", userIDList).Select("article_id").Scan(&topArticleIDList)
 	if len(topArticleIDList) > 0 {
 		var topArticleIDListAny []interface{}
 		for _, u := range topArticleIDList {
@@ -168,4 +207,11 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 		list = append(list, item)
 	}
 	res.OkWithList(list, int(count), c)
+}
+
+func getAdminTopArticleIDList() (topArticleIDList []uint) {
+	var userIDList []uint
+	global.DB.Model(models.User{}).Where("role = ?", enum.AdminRole).Select("id").Scan(&userIDList)
+	global.DB.Model(models.UserTopArticle{}).Where("user_id in  ?", userIDList).Select("article_id").Scan(&topArticleIDList)
+	return
 }
