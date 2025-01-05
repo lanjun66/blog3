@@ -6,7 +6,7 @@ import (
 )
 
 type River struct {
-	Enable   bool          `json:"enable"`
+	Enable   bool          `yaml:"enable"`
 	ServerID uint32        `yaml:"server_id"`
 	Flavor   string        `yaml:"flavor"`
 	DataDir  string        `yaml:"data_dir"`

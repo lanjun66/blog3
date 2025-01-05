@@ -13,6 +13,7 @@ import (
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/models/enum"
 	"server/utils/jwts"
 	"server/utils/sql"
 )
@@ -66,23 +67,46 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 	}
 	// 只能查发布的文章
 	query.Must(elastic.NewTermQuery("status", 3))
-	claims, err := jwts.ParseTokenByGin(c)
-	if err == nil && claims != nil {
-		// 查用户感兴趣分类
-		var userConf models.UserConf
-		err = global.DB.Take(&userConf, "user_id = ?", claims.UserID).Error
-		if err != nil {
-			res.FailWithMsg("用户配置不存在", c)
-			return
+	// 把管理员置顶的文章查出来
+	var articleIDList []uint
+	var userIDList []uint
+	var topArticleIDList []uint
+	var articleTopMap = map[uint]bool{}
+	global.DB.Model(models.User{}).Where("role = ?", enum.AdminRole).Select("id").Scan(&userIDList)
+	global.DB.Model(models.UserTopArticle{}).Where("user_id in  ?", userIDList).Select("article_id").Scan(&topArticleIDList)
+	if len(topArticleIDList) > 0 {
+		var topArticleIDListAny []interface{}
+		for _, u := range topArticleIDList {
+			topArticleIDListAny = append(topArticleIDListAny, u)
+			articleTopMap[u] = true
+			// 管理员置顶，任何查询方式都是如此
+			articleIDList = append(articleIDList, u)
 		}
-		if len(userConf.LikeTags) > 0 {
-			tagQuery := elastic.NewBoolQuery()
-			for _, tag := range userConf.LikeTags {
-				tagQuery.Should(elastic.NewMatchQuery("tags", tag))
+		query.Should(elastic.NewTermsQuery("id", topArticleIDListAny...).Boost(10))
+	}
+	if cr.Type == 0 { //只有猜你喜欢，才会代入用户喜欢标签查询
+		claims, err := jwts.ParseTokenByGin(c)
+		if err == nil && claims != nil {
+			// 查用户感兴趣分类，才会在猜你喜欢查询
+			var userConf models.UserConf
+			err = global.DB.Take(&userConf, "user_id = ?", claims.UserID).Error
+			if err != nil {
+				res.FailWithMsg("用户配置不存在", c)
+				return
 			}
-			query.Must(tagQuery)
+			if len(userConf.LikeTags) > 0 {
+				tagQuery := elastic.NewBoolQuery()
+				var tagAnyList []interface{}
+				for _, tag := range userConf.LikeTags {
+					tagAnyList = append(tagAnyList, tag)
+				}
+				tagQuery.Should(elastic.NewTermsQuery("tags", tagAnyList...))
+
+				query.Must(tagQuery)
+			}
 		}
 	}
+
 	highlight := elastic.NewHighlight()
 	highlight.Field("title")
 	highlight.Field("abstract")
@@ -96,12 +120,15 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 		Sort(sortKey, false).
 		Do(context.Background())
 	if err != nil {
-		fmt.Println(err)
+		source, _ := query.Source()
+		byteData, _ := json.Marshal(source)
+		logrus.Errorf("查询失败%v \n %s", err, string(byteData))
+		res.FailWithMsg("查询失败", c)
 		return
 	}
 	count := result.Hits.TotalHits.Value
 	var searchArticleMap = map[uint]ArticleBaseInfo{}
-	var articleIDList []uint
+
 	for _, hit := range result.Hits.Hits {
 		fmt.Println(string(hit.Source))
 		var art ArticleBaseInfo
@@ -129,7 +156,7 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 	for _, model := range _list {
 		item := ArticleListResponse{
 			Article:      model,
-			AdminTop:     true,
+			AdminTop:     articleTopMap[model.ID],
 			UserNickName: model.User.Nickname,
 			UserAvatar:   model.User.Avatar,
 		}

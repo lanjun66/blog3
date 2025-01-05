@@ -117,5 +117,5 @@ river:
     index: article_index
     type: _doc
     field:
-      tag_list: tags,list
+      tags: tags,list
   bulk_size: 128

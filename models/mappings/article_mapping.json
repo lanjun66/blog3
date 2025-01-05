@@ -44,7 +44,7 @@
       "look_count": {
         "type": "integer"
       },
-      "dig_count": {
+      "digg_count": {
         "type": "integer"
       },
       "comment_count": {

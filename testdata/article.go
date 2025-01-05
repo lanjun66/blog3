@@ -7,7 +7,6 @@ import (
 	"server/flags"
 	"server/global"
 	"server/models"
-	"server/models/ctype"
 )
 
 func main() {
@@ -18,11 +17,11 @@ func main() {
 	// 连接数据库
 	global.DB = core.InitDB()
 
-	err := global.DB.Create(&models.Article{
-		Title: "xixiix",
-		Tags:  ctype.List{"python", "go"},
-	}).Error
-	fmt.Println(err)
+	//err := global.DB.Create(&models.Article{
+	//	Title: "xixiix",
+	//	Tags:  ctype.List{"python", "go"},
+	//}).Error
+	//fmt.Println(err)
 
 	var list1 []models.Article
 	global.DB.Find(&list1)
