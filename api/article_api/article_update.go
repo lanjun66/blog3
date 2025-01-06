@@ -79,7 +79,6 @@ func (ArticleApi) ArticleUpdate(c *gin.Context) {
 		"tags":         cr.Tags,
 		"cover":        cr.Cover,
 		"open_comment": cr.OpenComment,
-		"status":       cr.Status,
 	}
 	if article.Status == enum.ArticlePublished && !global.Config.Site.Article.NoExamine {
 		// 如果已发布文章，进行编辑，要么改为待审核

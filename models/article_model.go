@@ -41,7 +41,7 @@ func (Article) Index() string {
 	return "article_index"
 }
 
-func (a *Article) BeforeDelete(db *gorm.DB) (err error) {
+func (a *Article) BeforeDelete(tx *gorm.DB) (err error) {
 	// 评论
 	var commentList []Comment
 	global.DB.Find(&commentList, "article_id = ?", a.ID).Delete(&commentList)
@@ -65,7 +65,7 @@ func (a *Article) BeforeDelete(db *gorm.DB) (err error) {
 	return
 }
 
-func (a *Article) AfterCreate(db *gorm.DB) (err error) {
+func (a *Article) AfterCreate(tx *gorm.DB) (err error) {
 	// 创建文章之后的钩子函数
 	// 只有发布中的文章才会放到全文搜索
 	if a.Status != enum.ArticlePublished {
@@ -80,7 +80,7 @@ func (a *Article) AfterCreate(db *gorm.DB) (err error) {
 			Body:      model.Body,
 		})
 	}
-	err = db.Create(&list).Error
+	err = tx.Create(&list).Error
 	if err != nil {
 		logrus.Error(err)
 		return nil
@@ -88,14 +88,20 @@ func (a *Article) AfterCreate(db *gorm.DB) (err error) {
 	return nil
 }
 
-func (a *Article) AfterDelete(db *gorm.DB) (err error) {
+func (a *Article) AfterDelete(tx *gorm.DB) (err error) {
 	// 删除之后
 	var textList []TextModel
-	db.Find(&textList, "article_id = ?", a.ID)
+	tx.Find(&textList, "article_id = ?", a.ID)
 	if len(textList) > 0 {
 		logrus.Infof("删除全文记录 %d", len(textList))
-		db.Delete(&textList)
+		tx.Delete(&textList)
 	}
+	return nil
+}
+
+func (a *Article) AfterUpdate(tx *gorm.DB) (err error) {
+	a.AfterDelete(tx)
+	a.AfterCreate(tx)
 	return nil
 }
 
