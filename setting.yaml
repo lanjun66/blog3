@@ -98,13 +98,13 @@ upload:
   - gif
   uploadDir: images001
 es:
-  enable: false
+  enable: true
   username: ""
   password: ""
   addr: 192.168.216.3:9200
   is_https: false
 river:
-  enable: false
+  enable: true
   server_id: 1001
   flavor: mysql
   data_dir: ./var

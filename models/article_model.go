@@ -7,6 +7,7 @@ import (
 	"server/global"
 	"server/models/ctype"
 	"server/models/enum"
+	"server/service/text_service"
 	"time"
 )
 
@@ -62,6 +63,40 @@ func (a *Article) BeforeDelete(db *gorm.DB) (err error) {
 	logrus.Infof("共删除关联置顶 %d 条", len(topList))
 	logrus.Infof("共删除关联浏览 %d 条", len(lookList))
 	return
+}
+
+func (a *Article) AfterCreate(db *gorm.DB) (err error) {
+	// 创建文章之后的钩子函数
+	// 只有发布中的文章才会放到全文搜索
+	if a.Status != enum.ArticlePublished {
+		return nil
+	}
+	textList := text_service.MdContentTransformation(a.ID, a.Title, a.Content)
+	var list []TextModel
+	for _, model := range textList {
+		list = append(list, TextModel{
+			ArticleID: model.ArticleID,
+			Head:      model.Head,
+			Body:      model.Body,
+		})
+	}
+	err = db.Create(&list).Error
+	if err != nil {
+		logrus.Error(err)
+		return nil
+	}
+	return nil
+}
+
+func (a *Article) AfterDelete(db *gorm.DB) (err error) {
+	// 删除之后
+	var textList []TextModel
+	db.Find(&textList, "article_id = ?", a.ID)
+	if len(textList) > 0 {
+		logrus.Infof("删除全文记录 %d", len(textList))
+		db.Delete(&textList)
+	}
+	return nil
 }
 
 // 文章点赞表
