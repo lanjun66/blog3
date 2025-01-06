@@ -14,6 +14,7 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/service/redis_service/redis_article"
 	"server/utils/jwts"
 	"server/utils/sql"
 )
@@ -53,6 +54,10 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 		return
 	}
 	topArticleIDList := getAdminTopArticleIDList()
+	collectMap := redis_article.GetAllCacheCollect()
+	diggMap := redis_article.GetAllCacheDigg()
+	lookMap := redis_article.GetAllCacheLook()
+	commentMap := redis_article.GetAllCacheComment()
 	if global.ESClient == nil {
 		where := global.DB.Where("")
 		if cr.Tag != "" {
@@ -81,6 +86,11 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 		})
 		var list = make([]ArticleListResponse, 0)
 		for _, model := range _list {
+			model.Content = ""
+			model.DiggCount = model.DiggCount + diggMap[model.ID]
+			model.CollectCount = model.CollectCount + collectMap[model.ID]
+			model.LookCount = model.LookCount + lookMap[model.ID]
+			model.CommentCount = model.CommentCount + commentMap[model.ID]
 			item := ArticleListResponse{
 				Article:      model,
 				AdminTop:     articleTopMap[model.ID],
@@ -193,6 +203,11 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 	})
 	var list = make([]ArticleListResponse, 0)
 	for _, model := range _list {
+		model.Content = ""
+		model.DiggCount = model.DiggCount + diggMap[model.ID]
+		model.CollectCount = model.CollectCount + collectMap[model.ID]
+		model.LookCount = model.LookCount + lookMap[model.ID]
+		model.CommentCount = model.CommentCount + commentMap[model.ID]
 		item := ArticleListResponse{
 			Article:      model,
 			AdminTop:     articleTopMap[model.ID],

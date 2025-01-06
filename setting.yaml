@@ -104,7 +104,7 @@ es:
   addr: 192.168.216.3:9200
   is_https: false
 river:
-  enable: true
+  enable: false
   server_id: 1001
   flavor: mysql
   data_dir: ./var
