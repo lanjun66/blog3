@@ -112,6 +112,7 @@ river:
   - schema: blog3
     tables:
     - articles
+    - text_models
   rule:
   - schema: blog3
     table: articles
@@ -119,4 +120,9 @@ river:
     type: _doc
     field:
       tags: tags,list
+  - schema: blog3
+    table: text_models
+    index: text_index
+    type: _doc
   bulk_size: 128
+
