@@ -85,7 +85,7 @@ qiNiu:
   expiry: 60
 ai:
   enable: false
-  secretKey: ""
+  secretKey: "sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2"
   nickName: ""
   avatar: ""
 upload:
