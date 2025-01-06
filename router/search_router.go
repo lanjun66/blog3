@@ -11,5 +11,5 @@ import (
 func SearchRouter(r *gin.RouterGroup) {
 	app := api.APP.SearchApi
 	r.GET("search/article", middleware.BindQueryMiddleware[search_api.ArticleSearchRequest], app.ArticleSearchView)
-
+	r.GET("search/text", middleware.BindQueryMiddleware[search_api.TextSearchRequest], app.TextSearchView)
 }

@@ -58,6 +58,14 @@ func (SearchApi) ArticleSearchView(c *gin.Context) {
 	diggMap := redis_article.GetAllCacheDigg()
 	lookMap := redis_article.GetAllCacheLook()
 	commentMap := redis_article.GetAllCacheComment()
+	// 未登录用户，只能查两页
+	claims, err := jwts.ParseTokenByGin(c)
+	if err != nil && claims == nil {
+		if cr.Page > 2 || cr.Limit > 10 {
+			res.FailWithMsg("查询更多请登录", c)
+			return
+		}
+	}
 	if global.ESClient == nil {
 		where := global.DB.Where("")
 		if cr.Tag != "" {
