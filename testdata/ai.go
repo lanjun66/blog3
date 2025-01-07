@@ -5,11 +5,11 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"net/http"
 	"server/core"
 	"server/flags"
 	"server/global"
+	"server/service/ai_service"
 	"strings"
 )
 
@@ -88,54 +88,13 @@ func chatStream() {
 	}
 	fmt.Println()
 }
-func chat() {
-	url := "https://api.chatanywhere.tech/v1/chat/completions"
-	method := "POST"
-
-	payload := strings.NewReader(`{
-    "model": "gpt-3.5-turbo",
-    "messages": [
-      {
-        "role": "system",
-        "content": "你的名字是：爱打晖鸡的小烧杯."
-      },
-      {
-        "role": "user",
-        "content": "你好，请做一下自我介绍"
-      }
-    ]
-  }`)
-
-	client := &http.Client{}
-	req, err := http.NewRequest(method, url, payload)
-
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", global.Config.Ai.SecretKey))
-	req.Header.Add("Content-Type", "application/json")
-
-	res, err := client.Do(req)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer res.Body.Close()
-
-	body, err := ioutil.ReadAll(res.Body)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println(string(body))
-}
 
 func main() {
 	flags.Parse()
 	// ReadConf读取配置文件
 	global.Config = core.ReadConf()
 	core.InitLogrus()
-	//chat()
-	chatStream()
+	msg, err := ai_service.Chat("你好")
+	fmt.Println(msg, err)
+	//chatStream()
 }
