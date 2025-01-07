@@ -3,6 +3,7 @@ package ai_service
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"github.com/sirupsen/logrus"
@@ -66,13 +67,17 @@ func BaseRequest(r Request) (res *http.Response, err error) {
 	res, err = http.DefaultClient.Do(req)
 	return
 }
+
+//go:embed chat.prompt
+var chatPrompt string
+
 func Chat(content string) (msg string, err error) {
 	r := Request{
 		Model: "gpt-3.5-turbo",
 		Messages: []Message{
 			{
 				Role:    "system",
-				Content: "你的名字: 爱打晖鸡的小烧杯",
+				Content: chatPrompt,
 			},
 			{
 				Role:    "user",
@@ -91,6 +96,10 @@ func Chat(content string) (msg string, err error) {
 		logrus.Errorf("解析失败 %v %s", err, string(body))
 		return
 	}
-	msg = response.Choices[0].Message.Content
+	if len(response.Choices) > 0 {
+		msg = response.Choices[0].Message.Content
+		return
+	}
+	logrus.Errorf("为获取数据 %s", string(body))
 	return
 }
