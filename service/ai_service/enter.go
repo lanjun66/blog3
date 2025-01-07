@@ -52,8 +52,21 @@ type ChatResponse struct {
 	SystemFingerprint interface{} `json:"system_fingerprint"`
 }
 
-func Chat(content string) (msg string, err error) {
+func BaseRequest(r Request) (res *http.Response, err error) {
 	method := "POST"
+
+	byteData, _ := json.Marshal(r)
+	req, err := http.NewRequest(method, baseUrl, bytes.NewBuffer(byteData))
+	if err != nil {
+		logrus.Errorf("请求参数失败 %v", err)
+		return
+	}
+	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", global.Config.Ai.SecretKey))
+	req.Header.Add("Content-Type", "application/json")
+	res, err = http.DefaultClient.Do(req)
+	return
+}
+func Chat(content string) (msg string, err error) {
 	r := Request{
 		Model: "gpt-3.5-turbo",
 		Messages: []Message{
@@ -67,23 +80,10 @@ func Chat(content string) (msg string, err error) {
 			},
 		},
 	}
-	byteData, _ := json.Marshal(r)
-	req, err := http.NewRequest(method, baseUrl, bytes.NewBuffer(byteData))
-
+	res, err := BaseRequest(r)
 	if err != nil {
-		logrus.Errorf("请求参数失败 %v", err)
 		return
 	}
-	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", global.Config.Ai.SecretKey))
-	req.Header.Add("Content-Type", "application/json")
-
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		logrus.Errorf("请求失败 %v", err)
-		return
-	}
-	defer res.Body.Close()
-
 	body, _ := io.ReadAll(res.Body)
 	var response ChatResponse
 	err = json.Unmarshal(body, &response)
