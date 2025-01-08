@@ -4,7 +4,6 @@ package ai_api
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/olivere/elastic/v7"
 	"github.com/sirupsen/logrus"
@@ -17,13 +16,13 @@ import (
 )
 
 type ArticleAiRequest struct {
-	Content string `json:"content" binding:"required"`
+	Content string `form:"content" binding:"required"`
 }
 
 func (AiApi) ArticleAiView(c *gin.Context) {
 	cr := middleware.GetBind[ArticleAiRequest](c)
 	if !global.Config.Ai.Enable {
-		res.FailWithMsg("站点未启用ai功能", c)
+		res.SSEFail("站点未启用ai功能", c)
 		return
 	}
 	query := elastic.NewBoolQuery()
@@ -44,7 +43,7 @@ func (AiApi) ArticleAiView(c *gin.Context) {
 		source, _ := query.Source()
 		byteData, _ := json.Marshal(source)
 		logrus.Errorf("查询失败%v \n %s", err, string(byteData))
-		res.FailWithMsg("查询失败", c)
+		res.SSEFail("查询失败", c)
 		return
 	}
 	var list []string
@@ -54,11 +53,10 @@ func (AiApi) ArticleAiView(c *gin.Context) {
 	content := "[" + strings.Join(list, ",") + "]"
 	msgChan, err := ai_service.ChatStream(cr.Content, content)
 	if err != nil {
-		res.FailWithMsg("ai分析失败", c)
+		res.SSEFail("ai分析失败", c)
 		return
 	}
 	for s := range msgChan {
-		fmt.Printf(s)
+		res.SSEOk(s, c)
 	}
-	res.OkWithData(list, c)
 }

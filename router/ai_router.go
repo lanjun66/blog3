@@ -11,6 +11,6 @@ import (
 func AiRouter(r *gin.RouterGroup) {
 	app := api.APP.AiApi
 	r.POST("ai/analysis", middleware.AuthMiddleware, middleware.BindJsonMiddleware[ai_api.ArticleAnalysisRequest], app.ArticleAnalysisView)
-	r.POST("ai/article", middleware.AuthMiddleware, middleware.BindJsonMiddleware[ai_api.ArticleAiRequest], app.ArticleAiView)
+	r.GET("ai/article", middleware.AuthMiddleware, middleware.BindQueryMiddleware[ai_api.ArticleAiRequest], app.ArticleAiView)
 
 }
