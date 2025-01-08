@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>sse</title>
+</head>
+<body>
+<input id = "ipt" placeholder="请输入对话内容">
+<button id = "btn">对话</button>
+<script>
+    document.getElementById("btn").onclick = function () {
+        if(!window.EventSource){
+            alert("你的浏览器不支持SSE")
+            return
+        }
+        const content = document.getElementById("ipt").value
+        const url = `http://127.0.0.1:8080/api/ai/article?content=${content}&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEsInJvbGUiOjEsInVzZXJuYW1lIjoibGFuanVuIiwiZXhwIjoxNzM3NTgzNTU2LCJpc3MiOiJsYW5qdW4ifQ.eMGdVqLRocmeDFVhmInZV6CM1gGXRrIonVvQjko-XnM`
+
+        const eventSource = new EventSource(url);
+
+        eventSource.onmessage = (e) => {
+            const message = JSON.parse(e.data);
+            console.log("已接受到的消息:", message)
+        };
+        eventSource.onerror = (e) => {
+            console.log(e)
+        };
+        // 处理服务器响应文中自定义事件
+        eventSource.addEventListener("close",function (e) {
+            console.log(e)
+        });
+
+    }
+</script>
+</body>
+</html>

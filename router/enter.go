@@ -13,7 +13,7 @@ func Run() {
 	r.Static("/upload", "upload")
 	nr := r.Group("/api")
 	// 使用中间件
-	nr.Use(middleware.LogMiddleware)
+	nr.Use(middleware.LogMiddleware).Use(middleware.Cors())
 	SiteRouter(nr)
 	LogRouter(nr)
 	ImageRouter(nr)
