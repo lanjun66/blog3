@@ -3,6 +3,7 @@ package ai_service
 
 import (
 	"bufio"
+	_ "embed"
 	"encoding/json"
 	"github.com/sirupsen/logrus"
 )
@@ -25,14 +26,17 @@ type StreamData struct {
 	SystemFingerprint interface{} `json:"system_fingerprint"`
 }
 
-func ChatStream(content string) (msgChan chan string, err error) {
+//go:embed chat_stream.prompt
+var chatStreamPrompt string
+
+func ChatStream(content string, parms string) (msgChan chan string, err error) {
 	msgChan = make(chan string)
 	r := Request{
 		Model: "gpt-3.5-turbo",
 		Messages: []Message{
 			{
 				Role:    "system",
-				Content: "你的名字: 爱打晖鸡的小烧杯",
+				Content: chatStreamPrompt + parms,
 			},
 			{
 				Role:    "user",
