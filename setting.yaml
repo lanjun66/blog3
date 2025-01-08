@@ -84,7 +84,7 @@ qiNiu:
   size: 3
   expiry: 60
 ai:
-  enable: false
+  enable: true
   secretKey: "sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2"
   nickName: ""
   avatar: ""

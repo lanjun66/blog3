@@ -2,6 +2,7 @@
 package api
 
 import (
+	"server/api/ai_api"
 	"server/api/article_api"
 	"server/api/banner_api"
 	"server/api/captcha_api"
@@ -31,6 +32,7 @@ type Api struct {
 	FocusApi              focus_api.FocusApi
 	ChatApi               chat_api.ChatApi
 	SearchApi             search_api.SearchApi
+	AiApi                 ai_api.AiApi
 }
 
 var APP = Api{}

@@ -27,6 +27,7 @@ func Run() {
 	FocusRouter(nr)
 	ChatRouter(nr)
 	SearchRouter(nr)
+	AiRouter(nr)
 	addr := global.Config.System.Address()
 	r.Run(addr)
 }
