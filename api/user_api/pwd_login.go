@@ -13,7 +13,7 @@ import (
 )
 
 type PwdLoginRequest struct {
-	Val      string `json:"val" binding:"required"`
+	Username string `json:"username" binding:"required"`
 	Password string `json:"password" binding:"required"`
 }
 
@@ -25,7 +25,7 @@ func (UserApi) PwdLogin(c *gin.Context) {
 	}
 	var user models.User
 	err := global.DB.Take(&user, "(username = ? or email = ?) and password <> '' ",
-		cr.Val, cr.Val).Error
+		cr.Username, cr.Username).Error
 	if err != nil {
 		res.FailWithMsg("用户名密码错误", c)
 		return

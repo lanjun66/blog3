@@ -6,4 +6,5 @@ type Ai struct {
 	SecretKey string `yaml:"secretKey" json:"secretKey"`
 	NickName  string `yaml:"nickName" json:"nickName"`
 	Avatar    string `yaml:"avatar" json:"avatar"`
+	Abstract  string `yaml:"abstract" json:"abstract"`
 }

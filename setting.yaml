@@ -86,8 +86,9 @@ qiNiu:
 ai:
   enable: true
   secretKey: "sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2"
-  nickName: ""
+  nickName: 婧点通
   avatar: ""
+  abstract: 嗨喽～我是婧点通，也可以叫我小婧！全站的文章都是我的宝藏哦～想搜哪篇，尽管来问我，绝不让你失望
 upload:
   size: 3
   whiteList:

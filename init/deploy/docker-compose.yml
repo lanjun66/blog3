@@ -1,4 +1,3 @@
-version: '3.2'
 services:
   mysql-master:
     image: "mysql:5.7"
@@ -7,6 +6,8 @@ services:
     privileged: true
     environment:
       MYSQL_ROOT_PASSWORD: 123456  # 主库root用户的密码
+      TZ: Asia/Shanghai
+      MYSQL_DATABASE: blog3
     command:
       --default-authentication-plugin=mysql_native_password
       --character-set-server=utf8mb4
@@ -14,43 +15,15 @@ services:
       --explicit_defaults_for_timestamp=true
       --lower_case_table_names=1
       --max_allowed_packet=128M
-    ports:
-      - "3306:3306"   # 映射宿主机端口:容器端口
     volumes:
       - ./master/my.cnf:/etc/mysql/my.cnf  # 主库配置文件挂载
       - ./master/mysql-files:/var/lib/mysql-files  # MySQL 文件挂载
       - ./master/data:/var/lib/mysql  # 数据挂载
       - ./master/log:/var/log/  # 日志挂载
+      - ./master/db.sql:/docker-entrypoint-initdb.d/db.sql
     networks:
       blog3_network:
         ipv4_address: 10.2.0.2
-
-  mysql-slave:
-    image: "mysql:5.7"
-    container_name: mysql-slave
-    restart: always
-    privileged: true
-    environment:
-      MYSQL_ROOT_PASSWORD: 123456  # 从库root用户的密码
-    command:
-      --default-authentication-plugin=mysql_native_password
-      --character-set-server=utf8mb4
-      --collation-server=utf8mb4_general_ci
-      --explicit_defaults_for_timestamp=true
-      --lower_case_table_names=1
-      --max_allowed_packet=128M
-    ports:
-      - "3307:3306"   # 映射宿主机端口:容器端口
-    volumes:
-      - ./slave/my.cnf:/etc/mysql/my.cnf  # 从库配置文件挂载
-      - ./slave/mysql-files:/var/lib/mysql-files  # MySQL 文件挂载
-      - ./slave/data:/var/lib/mysql  # 数据挂载
-      - ./slave/log:/var/log/  # 日志挂载
-    networks:
-      blog3_network:
-        ipv4_address: 10.2.0.3
-
-
   es:
     image: "elasticsearch:7.12.0"
     restart: always
@@ -58,14 +31,46 @@ services:
     environment:
       discovery.type: single-node
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
-    ports:
-      - "9200:9200"
     volumes:
       - ./es/data:/usr/share/elasticsearch/data
     networks:
       blog3_network:
-        ipv4_address: 10.2.0.4
-
+        ipv4_address: 10.2.0.5
+  redis:
+    restart: always
+    image: redis:5.0.5
+    networks:
+      blog3_network:
+        ipv4_address: 10.2.0.6
+  blog3_server:
+    restart: always
+    build: ../../
+    networks:
+      blog3_network:
+        ipv4_address: 10.2.0.7
+    depends_on:
+      - mysql-master
+      - es
+      - redis
+    volumes:
+      - ./blog3_server/setting.yaml:/app/setting.yaml
+      - ./blog3_server/uploads:/app/uploads
+      - ./blog3_server/logs:/app/logs
+    command: "/app/main"
+  blog3_web:
+    image: nginx:latest
+    restart: always
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/logs:/var/log/nginx/
+      - ./blog3_web/dist:usr/share/nginx/fai_web
+      - ./nginx/cert/:/usr/share/nginx/cert
+    networks:
+      blog3_network:
+        ipv4_address: 10.2.0.8
+    ports:
+      - "80:80"
+      - "443-443"
 networks:
   blog3_network:
     driver: bridge

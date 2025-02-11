@@ -1,0 +1,121 @@
+system:
+  ip: ""
+  port: 8080
+  env: dev
+  gin_mode: debug
+log:
+  app: lanjun_server
+  dir: logs
+db:
+- username: root
+  password: "root"
+  host: 127.0.0.1
+  port: 3307
+  dbname: lanjun_blog
+  debug: false
+  source: mysql
+  timeout: 10s
+jwt:
+  expire: 80000
+  secret: 黑夜如幕，星光灿烂
+  issuer: lanjun
+redis:
+  addr: 127.0.0.1:6379
+  password: ""
+  db: 2
+site:
+  siteInfo:
+    title: 蓝骏瞎说
+    logo: ""
+    beian: ""
+    mode: 1
+  project:
+    title: 蓝骏瞎说
+    icon: /yyy.png
+    webPath: upload/index.html
+  seo:
+    keywords: 蓝骏
+    description: 蓝骏瞎说
+  about:
+    siteData: ""
+    qq: ""
+    wechat: ""
+    github: ""
+    gitee: ""
+    bilibili: ""
+  login:
+    qqLogin: false
+    userPwdLogin: true
+    emailLogin: true
+    captcha: false
+  indexRight:
+    list: []
+  article:
+    noExamine: true
+    commentLine: 3
+email:
+  domain: smtp.qq.com
+  port: 587
+  sendEmail: 3159580352@qq.com
+  authCode: sjglgottiwpkdehg
+  sendNickName: 不知名帅锅
+  ssl: false
+  tls: false
+qq:
+  appID: "878978"
+  appKey: ""
+  redirectUrl: https://xxxxxx
+qiNiu:
+  enable: true
+  accessKey: 4xeCBRrfW8Yhi9yBqWqXVvDOiY6tJVA6bI1CD75L
+  secretKey: QlQONGJI4OyJ-5RMfWVgJG18Tqc6FKHTw1DKTG9S
+  bucket: lanjunxiantan
+  uri: http://soesntorg.hn-bkt.clouddn.com
+  region: z2
+  prefix: blog3
+  size: 3
+  expiry: 60
+ai:
+  enable: false
+  secretKey: "sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2"
+  nickName: 婧点通
+  avatar: ""
+  abstract: 嗨喽～我是婧点通，也可以叫我小婧！全站的文章都是我的宝藏哦～想搜哪篇，尽管来问我，绝不让你失望
+upload:
+  size: 3
+  whiteList:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  - gif
+  uploadDir: images001
+es:
+  enable: false
+  username: ""
+  password: ""
+  addr: 192.168.216.3:9200
+  is_https: false
+river:
+  enable: false
+  server_id: 1001
+  flavor: mysql
+  data_dir: ./var
+  source:
+  - schema: blog3
+    tables:
+    - articles
+    - text_models
+  rule:
+  - schema: blog3
+    table: articles
+    index: article_index
+    type: _doc
+    field:
+      tags: tags,list
+  - schema: blog3
+    table: text_models
+    index: text_index
+    type: _doc
+  bulk_size: 128
+

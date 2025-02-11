@@ -26,6 +26,31 @@ func (SiteApi) SiteInfoQQView(c *gin.Context) {
 	res.OkWithData(global.Config.QQ.Url(), c)
 }
 
+type AiResponse struct {
+	Enable   bool   `json:"enable"`
+	Nickname string `json:"nickname"`
+	Avatar   string `json:"avatar"`
+	Abstract string `json:"abstract"`
+}
+
+func (SiteApi) SiteInfoAiView(c *gin.Context) {
+	res.OkWithData(AiResponse{
+		Enable:   global.Config.Ai.Enable,
+		Nickname: global.Config.Ai.NickName,
+		Avatar:   global.Config.Ai.Avatar,
+		Abstract: global.Config.Ai.Abstract,
+	}, c)
+}
+
+type QiNiu struct {
+	Enable bool `json:"enable"`
+}
+
+type SiteInfoResponse struct {
+	QiNiu QiNiu `json:"qiNiu"`
+	conf.Site
+}
+
 // SiteInfoView 处理一个获取站点信息的接口请求：
 // 记录登录成功和失败的日志行为
 func (SiteApi) SiteInfoView(c *gin.Context) {
@@ -38,7 +63,12 @@ func (SiteApi) SiteInfoView(c *gin.Context) {
 	}
 	if cr.Name == "site" {
 		global.Config.Site.About.Version = global.VERSION
-		res.OkWithData(global.Config.Site, c)
+		res.OkWithData(SiteInfoResponse{
+			Site: global.Config.Site,
+			QiNiu: QiNiu{
+				Enable: global.Config.QiNiu.Enable,
+			},
+		}, c)
 		return
 	}
 	// 判断角色是不是管理员
