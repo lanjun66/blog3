@@ -23,4 +23,5 @@ func UserRouter(r *gin.RouterGroup) {
 	r.PUT("user/bind/email", middleware.EmailVerifyMiddleware, middleware.AuthMiddleware, app.BindEmailView)
 	r.PUT("user/user/info", middleware.AuthMiddleware, app.UserInfoUpdateView)
 	r.PUT("user/admin/user/info", middleware.AdminMiddleware, app.AdminUserInfoUpdateView)
+	r.POST("user/article/top", middleware.AdminMiddleware, middleware.BindJsonMiddleware[user_api.UserArticleTopRequest], app.UserArticleTopView)
 }
