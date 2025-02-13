@@ -8,7 +8,7 @@ log:
   dir: logs
 db:
 - username: root
-  password: "root"
+  password: root
   host: 127.0.0.1
   port: 3307
   dbname: lanjun_blog
@@ -26,20 +26,20 @@ redis:
 site:
   siteInfo:
     title: 蓝骏瞎说
-    logo: ""
+    logo: /upload/images001/0e55eb8d01877fde53af3734b75372fa.jpg
     beian: ""
     mode: 1
   project:
     title: 蓝骏瞎说
-    icon: /yyy.png
+    icon: /upload/image/班徽.png
     webPath: upload/index.html
   seo:
     keywords: 蓝骏
     description: 蓝骏瞎说
   about:
     siteData: ""
-    qq: ""
-    wechat: ""
+    qq: /upload/images001/196eacd31d9c5a02d1b0be1001504e29.jpg
+    wechat: /upload/images001/bd421d2e9a42a60c03b7989ff0841f7d.jpeg
     github: ""
     gitee: ""
     bilibili: ""
@@ -49,9 +49,21 @@ site:
     emailLogin: true
     captcha: false
   indexRight:
-    list: []
+    list:
+    - title: 关于我们
+      enable: false
+    - title: 标签云
+      enable: true
+    - title: 作者推荐
+      enable: true
+    - title: 独家推广
+      enable: true
+    - title: 意见反馈
+      enable: true
+    - title: 文章推荐
+      enable: true
   article:
-    noExamine: true
+    noExamine: false
     commentLine: 3
 email:
   domain: smtp.qq.com
@@ -77,9 +89,9 @@ qiNiu:
   expiry: 60
 ai:
   enable: false
-  secretKey: "sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2"
+  secretKey: sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2
   nickName: 婧点通
-  avatar: ""
+  avatar: /upload/images001/196eacd31d9c5a02d1b0be1001504e29.jpg
   abstract: 嗨喽～我是婧点通，也可以叫我小婧！全站的文章都是我的宝藏哦～想搜哪篇，尽管来问我，绝不让你失望
 upload:
   size: 3
@@ -91,11 +103,11 @@ upload:
   - gif
   uploadDir: images001
 es:
-  enable: false
   username: ""
   password: ""
   addr: 192.168.216.3:9200
   is_https: false
+  enable: false
 river:
   enable: false
   server_id: 1001
@@ -117,5 +129,5 @@ river:
     table: text_models
     index: text_index
     type: _doc
+    field: {}
   bulk_size: 128
-

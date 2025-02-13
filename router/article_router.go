@@ -11,10 +11,10 @@ import (
 
 func ArticleRouter(r *gin.RouterGroup) {
 	app := api.APP.ArticleApi
-	r.POST("article/create", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCreateRequest], app.ArticleCreate)
-	r.PUT("article/update", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleUpdateRequest], app.ArticleUpdate)
-	r.GET("article/view", middleware.BindQueryMiddleware[article_api.ArticleListRequest], app.ArticleListView)
-	r.GET("article/view/:id", middleware.BindUriMiddleware[models.IDRequest], app.ArticleDetailView)
+	r.POST("article", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCreateRequest], app.ArticleCreate)
+	r.PUT("article", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleUpdateRequest], app.ArticleUpdate)
+	r.GET("article", middleware.BindQueryMiddleware[article_api.ArticleListRequest], app.ArticleListView)
+	r.GET("article/:id", middleware.BindUriMiddleware[models.IDRequest], app.ArticleDetailView)
 
 	r.GET("article/digg/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleDigView)
 	r.POST("article/collect", middleware.AuthMiddleware, middleware.BindJsonMiddleware[article_api.ArticleCollectRequest], app.ArticleCollectView)
@@ -22,7 +22,7 @@ func ArticleRouter(r *gin.RouterGroup) {
 
 	r.POST("article/examine", middleware.AdminMiddleware, middleware.BindJsonMiddleware[article_api.ArticleExamineRequest], app.ArticleExamineView)
 
-	r.DELETE("article/delete/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleRemoveUserView)
+	r.DELETE("article/:id", middleware.AuthMiddleware, middleware.BindUriMiddleware[models.IDRequest], app.ArticleRemoveUserView)
 	r.DELETE("article/admin/delete", middleware.AdminMiddleware, middleware.BindJsonMiddleware[models.RemoveRequest], app.ArticleRemoveAdminView)
 
 	r.POST("article/look/history", middleware.BindJsonMiddleware[article_api.ArticleLookRequest], app.ArticleLookView)

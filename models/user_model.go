@@ -21,6 +21,8 @@ type User struct {
 	UserConf       *UserConf               `gorm:"foreignKey:UserID" json:"-"`
 	IP             string                  `gorm:"size:32" json:"ip"`
 	Addr           string                  `gorm:"size:256" json:"addr"`
+	ArticleList    []Article               `gorm:"foreignKey:UserID" json:"-"`
+	LoginList      []UserLogin             `gorm:"foreignKey:UserID" json:"-"`
 }
 
 func (u *User) CodeAge() int {
