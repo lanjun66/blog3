@@ -13,6 +13,7 @@ import (
 	"server/core"
 	"server/global"
 	"server/middleware"
+	"server/service/redis_service/redis_site"
 )
 
 type SiteApi struct {
@@ -63,6 +64,7 @@ func (SiteApi) SiteInfoView(c *gin.Context) {
 	}
 	if cr.Name == "site" {
 		global.Config.Site.About.Version = global.VERSION
+		redis_site.SetFlow()
 		res.OkWithData(SiteInfoResponse{
 			Site: global.Config.Site,
 			QiNiu: QiNiu{

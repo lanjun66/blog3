@@ -8,6 +8,7 @@ import (
 	"server/api/captcha_api"
 	"server/api/chat_api"
 	"server/api/comment_api"
+	"server/api/data_api"
 	"server/api/focus_api"
 	"server/api/global_notification_api"
 	"server/api/image_api"
@@ -33,6 +34,7 @@ type Api struct {
 	ChatApi               chat_api.ChatApi
 	SearchApi             search_api.SearchApi
 	AiApi                 ai_api.AiApi
+	DataApi               data_api.DataApi
 }
 
 var APP = Api{}

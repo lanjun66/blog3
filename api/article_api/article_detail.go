@@ -14,9 +14,10 @@ import (
 
 type ArticleDetailResponse struct {
 	models.Article
-	Username   string `json:"username"`
-	Nickname   string `json:"nickname"`
-	UserAvatar string `json:"userAvatar"`
+	Username      string  `json:"username"`
+	Nickname      string  `json:"nickname"`
+	UserAvatar    string  `json:"userAvatar"`
+	CategoryTitle *string `json:"categoryTitle"`
 }
 
 func (ArticleApi) ArticleDetailView(c *gin.Context) {
@@ -25,7 +26,7 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 	// 登录用户，只能看到自己所有的文章
 	// 管理员，能看到全部的文章
 	var article models.Article
-	err := global.DB.Preload("User").Take(&article, cr.ID).Error
+	err := global.DB.Preload("User").Preload("Category").Take(&article, cr.ID).Error
 	if err != nil {
 		res.FailWithMsg("文章不存在", c)
 		return
@@ -56,10 +57,14 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 	article.LookCount = article.LookCount + lookCount
 	article.CollectCount = article.CollectCount + CollectCount
 	article.CommentCount = article.CommentCount + CommentCount
-	res.OkWithData(ArticleDetailResponse{
+	data := ArticleDetailResponse{
 		Article:    article,
 		Username:   article.User.Username,
 		Nickname:   article.User.Nickname,
 		UserAvatar: article.User.Avatar,
-	}, c)
+	}
+	if article.Category != nil {
+		data.CategoryTitle = &article.Category.Title
+	}
+	res.OkWithData(data, c)
 }
