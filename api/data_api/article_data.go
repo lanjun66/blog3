@@ -40,7 +40,7 @@ func (DataApi) ArticleDataView(c *gin.Context) {
 	}
 	response := ArticleDataResponse{}
 	for i := 0; i < 7; i++ {
-		date := before7.AddDate(0, 0, i)
+		date := before7.AddDate(0, 0, i+1)
 		dateS := date.Format("2006-01-02")
 		count, _ := dateMap[dateS]
 		response.CountList = append(response.CountList, count)
