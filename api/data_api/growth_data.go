@@ -22,15 +22,16 @@ type GrowthResponse struct {
 	CountList  []int    `json:"countList"`
 	DateList   []string `json:"dateList"`
 }
+type Table struct {
+	Date  string `gorm:"column:date"`
+	Count int    `gorm:"column:count"`
+}
 
 func (DataApi) GrowthDataView(c *gin.Context) {
 	cr := middleware.GetBind[GrowthDataRequest](c)
 	now := time.Now()
 	before7 := now.AddDate(0, 0, -7)
-	type Table struct {
-		Date  string `gorm:"column:date"`
-		Count int    `gorm:"column:count"`
-	}
+
 	var dataList []Table
 	switch cr.Type {
 	case 1:
@@ -58,7 +59,7 @@ func (DataApi) GrowthDataView(c *gin.Context) {
 		date := strings.Split(model.Date, "T")[0]
 		dateMap[date] = model.Count
 	}
-	response := ArticleDataResponse{}
+	response := GrowthResponse{}
 	for i := 0; i < 7; i++ {
 		date := before7.AddDate(0, 0, i+1)
 		dateS := date.Format("2006-01-02")
