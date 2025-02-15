@@ -32,6 +32,7 @@ func FlagDB() {
 		&models.Chat{},                   // 对话表
 		&models.UserChatAction{},         // 用户操作对话表
 		&models.TextModel{},              // 全文搜索表
+		&models.SiteFlow{},               //网站流量表
 	)
 	if err != nil {
 		logrus.Errorf("数据库迁移失败 %v", err)
