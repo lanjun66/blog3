@@ -22,6 +22,7 @@ type UserDetailResponse struct {
 	LikeTags       []string                `json:"likeTags"`
 	RegisterSource enum.RegisterSourceType `json:"registerSource"`
 	CodeAge        int                     `json:"codeAge"`
+	Role           enum.RoleType           `json:"role"`
 	models.UserConf
 }
 
@@ -44,6 +45,7 @@ func (UserApi) UserDetailView(c *gin.Context) {
 		Avatar:         user.Avatar,
 		RegisterSource: user.RegisterSource,
 		CodeAge:        user.CodeAge(),
+		Role:           user.Role,
 	}
 	if user.UserConf != nil {
 		data.UserConf = *user.UserConf
