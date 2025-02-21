@@ -2,7 +2,6 @@
 package user_api
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"server/common/res"
 	"server/global"
@@ -28,7 +27,7 @@ type UserDetailResponse struct {
 
 func (UserApi) UserDetailView(c *gin.Context) {
 	claims := jwts.GetClaims(c)
-	fmt.Println("claims:", claims)
+	//fmt.Println("claims:", claims)
 	var user models.User
 	err := global.DB.Preload("UserConf").Take(&user, claims.UserID).Error
 	if err != nil {

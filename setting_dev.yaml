@@ -44,10 +44,10 @@ site:
     gitee: ""
     bilibili: ""
   login:
-    qqLogin: false
+    qqLogin: true
     userPwdLogin: true
     emailLogin: true
-    captcha: false
+    captcha: true
   indexRight:
     list:
     - title: 关于我们
