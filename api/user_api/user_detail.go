@@ -18,10 +18,11 @@ type UserDetailResponse struct {
 	Nickname       string                  `json:"nickname"`
 	Abstract       string                  `json:"abstract"`
 	Avatar         string                  `json:"avatar"`
-	LikeTags       []string                `json:"likeTags"`
 	RegisterSource enum.RegisterSourceType `json:"registerSource"`
 	CodeAge        int                     `json:"codeAge"`
 	Role           enum.RoleType           `json:"role"`
+	Email          string                  `json:"email"`
+	UsePassword    bool                    `json:"usePassword"`
 	models.UserConf
 }
 
@@ -45,6 +46,10 @@ func (UserApi) UserDetailView(c *gin.Context) {
 		RegisterSource: user.RegisterSource,
 		CodeAge:        user.CodeAge(),
 		Role:           user.Role,
+		Email:          user.Email,
+	}
+	if user.Password != "" {
+		data.UsePassword = true
 	}
 	if user.UserConf != nil {
 		data.UserConf = *user.UserConf
