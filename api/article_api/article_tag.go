@@ -23,10 +23,12 @@ func (ArticleApi) ArticleTagOptionsView(c *gin.Context) {
 	tagList = utils.Unique(tagList)
 	var list = make([]models.OptionResponse[string], 0)
 	for _, s := range tagList {
-		list = append(list, models.OptionResponse[string]{
-			Label: s,
-			Value: s,
-		})
+		if s != "" {
+			list = append(list, models.OptionResponse[string]{
+				Label: s,
+				Value: s,
+			})
+		}
 	}
 	res.OkWithData(list, c)
 }

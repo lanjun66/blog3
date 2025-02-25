@@ -13,6 +13,10 @@ func (l *List) Scan(value interface{}) error {
 
 	val, ok := value.([]uint8)
 	if ok {
+		if string(val) == "" {
+			*l = []string{}
+			return nil
+		}
 		*l = strings.Split(string(val), ",")
 	}
 	return nil
