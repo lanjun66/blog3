@@ -9,6 +9,8 @@ import (
 	"server/middleware"
 	"server/models"
 	"server/models/enum"
+	"server/models/enum/relationship_enum"
+	"server/service/focus_service"
 	"server/service/redis_service/redis_comment"
 	"server/utils/jwts"
 	"time"
@@ -18,19 +20,21 @@ type CommentListRequest struct {
 	common.PageInfo
 	ArticleID uint `form:"ArticleID"`
 	UserID    uint `form:"UserID"`
-	Type      uint `form:"Type" binding:"required,oneof=1 2 3"` // 1. 查看我发文章的评论 2. 查我发布的评论 3. 管理员看所有的评论
+	Type      uint `form:"type" binding:"required,oneof=1 2 3"` // 1. 查看我发文章的评论 2. 查我发布的评论 3. 管理员看所有的评论
 }
 type CommentListResponse struct {
-	ID           uint      `json:"id"`
-	CreatedAt    time.Time `json:"createdAt"`
-	Content      string    `json:"content"`
-	UserID       uint      `json:"userID"`
-	UserNickname string    `json:"userNickname"`
-	UserAvatar   string    `json:"userAvatar"`
-	ArticleID    uint      `json:"articleID"`
-	ArticleTitle string    `json:"articleTitle"`
-	ArticleCover string    `json:"articleCover"`
-	DiggCount    int       `json:"diggCount"`
+	ID           uint                           `json:"id"`
+	CreatedAt    time.Time                      `json:"createdAt"`
+	Content      string                         `json:"content"`
+	UserID       uint                           `json:"userID"`
+	UserNickname string                         `json:"userNickname"`
+	UserAvatar   string                         `json:"userAvatar"`
+	ArticleID    uint                           `json:"articleID"`
+	ArticleTitle string                         `json:"articleTitle"`
+	ArticleCover string                         `json:"articleCover"`
+	DiggCount    int                            `json:"diggCount"`
+	Relationship relationship_enum.Relationship `json:"relationship,omitempty"`
+	IsMe         bool                           `json:"isMe"`
 }
 
 func (CommentApi) CommentListView(c *gin.Context) {
@@ -58,6 +62,14 @@ func (CommentApi) CommentListView(c *gin.Context) {
 		Preloads: []string{"User", "Article"},
 		Where:    query,
 	})
+	var RelationMap = map[uint]relationship_enum.Relationship{}
+	if cr.Type == 1 {
+		var userIDList []uint
+		for _, model := range _list {
+			userIDList = append(userIDList, model.UserID)
+		}
+		RelationMap = focus_service.CalUserPatchRelationShip(claims.UserID, userIDList)
+	}
 	var list = make([]CommentListResponse, 0)
 	for _, model := range _list {
 		list = append(list, CommentListResponse{
@@ -71,6 +83,8 @@ func (CommentApi) CommentListView(c *gin.Context) {
 			ArticleTitle: model.Article.Title,
 			ArticleCover: model.Article.Cover,
 			DiggCount:    model.DiggCount + redis_comment.GetCacheDigg(model.ID),
+			Relationship: RelationMap[model.UserID],
+			IsMe:         model.UserID == claims.UserID,
 		})
 	}
 	res.OkWithList(list, count, c)

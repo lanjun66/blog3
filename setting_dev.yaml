@@ -81,14 +81,14 @@ qiNiu:
   enable: true
   accessKey: 4xeCBRrfW8Yhi9yBqWqXVvDOiY6tJVA6bI1CD75L
   secretKey: QlQONGJI4OyJ-5RMfWVgJG18Tqc6FKHTw1DKTG9S
-  bucket: lanjunxiantan
-  uri: http://soesntorg.hn-bkt.clouddn.com
-  region: z2
+  bucket: jingdiantong
+  uri: http://ssnonbxnw.sabkt.gdipper.com
+  region: as0
   prefix: blog3
   size: 3
   expiry: 60
 ai:
-  enable: false
+  enable: true
   secretKey: sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2
   nickName: 婧点通
   avatar: /upload/images001/196eacd31d9c5a02d1b0be1001504e29.jpg
