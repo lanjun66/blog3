@@ -61,4 +61,5 @@ type UserConf struct {
 	PublicFollow       bool       `json:"publicFollow"`       // 公开关注
 	PublicFans         bool       `json:"publicFans"`         // 公开我的粉丝
 	HomeStyleID        uint       `json:"homeStyleID"`        // 主页样式id
+	LookCount          int        `json:"lookCount"`          // 主页访问次数
 }
