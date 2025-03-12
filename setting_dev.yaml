@@ -47,7 +47,7 @@ site:
     qqLogin: true
     userPwdLogin: true
     emailLogin: true
-    captcha: true
+    captcha: false
   indexRight:
     list:
     - title: 关于我们

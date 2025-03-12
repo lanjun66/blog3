@@ -41,7 +41,7 @@ func (ArticleApi) CategoryCreateView(c *gin.Context) {
 		return
 	}
 	// 编辑
-	err := global.DB.Take(&model, "id = ? and id = ? ", claims.UserID, cr.ID).Error
+	err := global.DB.Take(&model, "user_id = ? and id = ? ", claims.UserID, cr.ID).Error
 	if err != nil {
 		res.FailWithMsg("分类不存在", c)
 		return

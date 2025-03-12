@@ -89,6 +89,13 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 			return
 		}
 	}
+	query := global.DB.Where("")
+	if cr.CollectID != 0 {
+		var articleIDList []uint
+		global.DB.Model(models.UserArticleCollect{}).Where("collect_id = ?", cr.CollectID).
+			Select("article_id").Scan(&articleIDList)
+		query.Where("id in ?", articleIDList)
+	}
 	if cr.Order != "" {
 		_, ok := orderColumnMap[cr.Order]
 		if !ok {
@@ -114,6 +121,7 @@ func (ArticleApi) ArticleListView(c *gin.Context) {
 		Likes:        []string{"title"},
 		PageInfo:     cr.PageInfo,
 		DefaultOrder: "created_at desc",
+		Where:        query,
 		Preloads:     []string{"Category", "User"},
 	}
 	if len(topArticleIDList) > 0 {

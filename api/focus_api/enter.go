@@ -9,6 +9,8 @@ import (
 	"server/global"
 	"server/middleware"
 	"server/models"
+	"server/models/enum/relationship_enum"
+	"server/service/focus_service"
 	"server/utils/jwts"
 	"time"
 )
@@ -54,12 +56,13 @@ type FocusUserListRequest struct {
 	FocusUserID uint `form:"focusUserID"`
 	UserID      uint `form:"userID"` //用户ID 查询别人关注
 }
-type FocusUserListResponse struct {
-	FocusUserID       uint      `json:"focusUserID"`
-	FocusUserNickname string    `json:"focusUserNickname"`
-	FocusUserAvatar   string    `json:"focusUserAvatar"`
-	FocusUserAbstract string    `json:"focusUserAbstract"`
-	CreatedAt         time.Time `json:"createdAt"`
+type UserListResponse struct {
+	UserID       uint                           `json:"userID"`
+	UserNickname string                         `json:"userNickname"`
+	UserAvatar   string                         `json:"userAvatar"`
+	UserAbstract string                         `json:"userAbstract"`
+	Relationship relationship_enum.Relationship `json:"relationship"`
+	CreatedAt    time.Time                      `json:"createdAt"`
 }
 
 func (FocusApi) FocusUserListView(c *gin.Context) {
@@ -111,27 +114,30 @@ func (FocusApi) FocusUserListView(c *gin.Context) {
 		Where:    query,
 	})
 
-	var list = make([]FocusUserListResponse, 0)
+	var m = map[uint]relationship_enum.Relationship{}
+	if err == nil && claims != nil {
+		var userIDList []uint
+		for _, i2 := range _list {
+			userIDList = append(userIDList, i2.FocusUserID)
+		}
+		m = focus_service.CalUserPatchRelationShip(claims.UserID, userIDList)
+	}
+
+	var list = make([]UserListResponse, 0)
 	for _, model := range _list {
-		list = append(list, FocusUserListResponse{
-			FocusUserID:       model.FocusUserID,
-			FocusUserNickname: model.FocusUser.Nickname,
-			FocusUserAvatar:   model.FocusUser.Avatar,
-			FocusUserAbstract: model.FocusUser.Abstract,
-			CreatedAt:         model.CreatedAt,
+		list = append(list, UserListResponse{
+			UserID:       model.FocusUserID,
+			UserNickname: model.FocusUser.Nickname,
+			UserAvatar:   model.FocusUser.Avatar,
+			UserAbstract: model.FocusUser.Abstract,
+			Relationship: m[model.FocusUserID],
+			CreatedAt:    model.CreatedAt,
 		})
 	}
 	res.OkWithList(list, count, c)
 }
 
-type FansUserListResponse struct {
-	FansUserID       uint      `json:"fansUserID"`
-	FansUserNickname string    `json:"fansUserNickname"`
-	FansUserAvatar   string    `json:"fansUserAvatar"`
-	FansUserAbstract string    `json:"fansUserAbstract"`
-	CreatedAt        time.Time `json:"createdAt"`
-}
-
+// FansUserListView 查询粉丝列表
 func (FocusApi) FansUserListView(c *gin.Context) {
 	cr := middleware.GetBind[FocusUserListRequest](c)
 	claims, err := jwts.ParseTokenByGin(c)
@@ -183,14 +189,24 @@ func (FocusApi) FansUserListView(c *gin.Context) {
 		Where:    query,
 	})
 
-	var list = make([]FansUserListResponse, 0)
+	var m = map[uint]relationship_enum.Relationship{}
+	if err == nil && claims != nil {
+		var userIDList []uint
+		for _, i2 := range _list {
+			userIDList = append(userIDList, i2.UserID)
+		}
+		m = focus_service.CalUserPatchRelationShip(cr.UserID, userIDList)
+	}
+
+	var list = make([]UserListResponse, 0)
 	for _, model := range _list {
-		list = append(list, FansUserListResponse{
-			FansUserID:       model.UserID,
-			FansUserNickname: model.User.Nickname,
-			FansUserAvatar:   model.User.Avatar,
-			FansUserAbstract: model.User.Abstract,
-			CreatedAt:        model.CreatedAt,
+		list = append(list, UserListResponse{
+			UserID:       model.UserID,
+			UserNickname: model.User.Nickname,
+			UserAvatar:   model.User.Avatar,
+			UserAbstract: model.User.Abstract,
+			CreatedAt:    model.CreatedAt,
+			Relationship: m[model.UserID],
 		})
 	}
 	res.OkWithList(list, count, c)
