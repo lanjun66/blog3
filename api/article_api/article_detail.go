@@ -18,6 +18,8 @@ type ArticleDetailResponse struct {
 	Nickname      string  `json:"nickname"`
 	UserAvatar    string  `json:"userAvatar"`
 	CategoryTitle *string `json:"categoryTitle"`
+	IsDigg        bool    `json:"isDigg"`
+	IsCollect     bool    `json:"isCollect"`
 }
 
 func (ArticleApi) ArticleDetailView(c *gin.Context) {
@@ -39,6 +41,14 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 			res.FailWithMsg("文章不存在", c)
 			return
 		}
+	}
+	data := ArticleDetailResponse{
+		Article:    article,
+		Username:   article.User.Username,
+		Nickname:   article.User.Nickname,
+		UserAvatar: article.User.Avatar,
+	}
+	if err == nil && claims != nil {
 		switch claims.Role {
 		case enum.UserRole:
 			if claims.UserID != article.UserID {
@@ -47,6 +57,17 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 					return
 				}
 			}
+		}
+		// 用户收藏文章，点赞文章
+		var userDiggModel models.ArticleDigg
+		err = global.DB.Take(&userDiggModel, "user_id = ? and article_id = ?", claims.UserID, article.ID).Error
+		if err == nil {
+			data.IsDigg = true
+		}
+		var userCollectModel models.UserArticleCollect
+		err = global.DB.Take(&userCollectModel, "user_id = ? and article_id = ?", claims.UserID, article.ID).Error
+		if err == nil {
+			data.IsCollect = true
 		}
 	}
 	lookCount := redis_article.GetCacheLook(article.ID)
@@ -57,12 +78,7 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 	article.LookCount = article.LookCount + lookCount
 	article.CollectCount = article.CollectCount + CollectCount
 	article.CommentCount = article.CommentCount + CommentCount
-	data := ArticleDetailResponse{
-		Article:    article,
-		Username:   article.User.Username,
-		Nickname:   article.User.Nickname,
-		UserAvatar: article.User.Avatar,
-	}
+
 	if article.Category != nil {
 		data.CategoryTitle = &article.Category.Title
 	}
