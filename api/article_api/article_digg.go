@@ -44,7 +44,7 @@ func (ArticleApi) ArticleDigView(c *gin.Context) {
 		return
 	}
 
-	global.DB.Model(models.ArticleDigg{}).Delete("user_id = ? and article_id = ?", claims.UserID, article.ID)
+	global.DB.Delete(&userDiggArticle)
 	res.OkWithMsg("取消点赞成功", c)
 	redis_article.SetCacheDigg(cr.ID, false)
 	return

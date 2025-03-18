@@ -54,7 +54,7 @@ func (ArticleApi) ArticleUpdate(c *gin.Context) {
 	// 判断分类id是否自己创建
 	var category models.Category
 	if cr.CategoryID != nil {
-		err = global.DB.Take(&category, "*id = ? and user_id = ?", *cr.CategoryID, user.ID).Error
+		err = global.DB.Take(&category, "id = ? and user_id = ?", *cr.CategoryID, user.ID).Error
 		if err != nil {
 			res.FailWithMsg("文章分类不存在", c)
 			return

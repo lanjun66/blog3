@@ -45,7 +45,7 @@ func SetCacheDigg(articleID uint, increase bool) {
 	if !increase {
 		n = -1
 	}
-	set(articleCacheCollect, articleID, n)
+	set(articleCacheDigg, articleID, n)
 }
 
 func SetCacheComment(articleID uint, n int) {

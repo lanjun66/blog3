@@ -74,10 +74,10 @@ func (ArticleApi) ArticleDetailView(c *gin.Context) {
 	diggCount := redis_article.GetCacheDigg(article.ID)
 	CollectCount := redis_article.GetCacheCollect(article.ID)
 	CommentCount := redis_article.GetCacheComment(article.ID)
-	article.DiggCount = article.DiggCount + diggCount
-	article.LookCount = article.LookCount + lookCount
-	article.CollectCount = article.CollectCount + CollectCount
-	article.CommentCount = article.CommentCount + CommentCount
+	data.DiggCount = article.DiggCount + diggCount
+	data.LookCount = article.LookCount + lookCount
+	data.CollectCount = article.CollectCount + CollectCount
+	data.CommentCount = article.CommentCount + CommentCount
 
 	if article.Category != nil {
 		data.CategoryTitle = &article.Category.Title

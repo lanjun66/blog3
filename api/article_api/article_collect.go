@@ -4,7 +4,6 @@ package article_api
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 	"server/common/res"
 	"server/global"
 	"server/middleware"
@@ -75,15 +74,11 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 		// 对收藏夹进行加1
 		redis_article.SetCacheCollect(cr.ArticleID, true)
 		go message_service.InsertCollectArticleMessage(model)
-		global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count + 1"))
+		//global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count + 1"))
 		return
 	}
 	// 取消收藏
-	err = global.DB.Where(models.UserArticleCollect{
-		UserID:    claims.UserID,
-		ArticleID: cr.ArticleID,
-		CollectID: cr.CollectionID,
-	}).Delete(&models.UserArticleCollect{}).Error
+	err = global.DB.Delete(&articleCollect).Error
 	if err != nil {
 		res.FailWithMsg("取消收藏失败", c)
 		return
