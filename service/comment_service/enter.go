@@ -4,6 +4,7 @@ package comment_service
 import (
 	"server/global"
 	"server/models"
+	"server/models/enum/relationship_enum"
 	"server/service/redis_service/redis_comment"
 	"time"
 )
@@ -75,23 +76,25 @@ func GetCommentList(id uint) (list []models.Comment) {
 }
 
 type CommentResponse struct {
-	ID           uint               `json:"id"`
-	CreatedAt    time.Time          `json:"createdAt"`
-	Content      string             `json:"content"`
-	UserID       uint               `json:"userID"`
-	UserNickname string             `json:"userNickname"`
-	UserAvatar   string             `json:"userAvatar"`
-	ArticleID    uint               `json:"articleID"`
-	ParentID     *uint              `json:"parentID"`
-	DiggCount    int                `json:"diggCount"`
-	ApplyCount   int                `json:"applyCount"`
-	SubComments  []*CommentResponse `json:"subComments"`
+	ID           uint                           `json:"id"`
+	CreatedAt    time.Time                      `json:"createdAt"`
+	Content      string                         `json:"content"`
+	UserID       uint                           `json:"userID"`
+	UserNickname string                         `json:"userNickname"`
+	UserAvatar   string                         `json:"userAvatar"`
+	ArticleID    uint                           `json:"articleID"`
+	ParentID     *uint                          `json:"parentID"`
+	DiggCount    int                            `json:"diggCount"`
+	ApplyCount   int                            `json:"applyCount"`
+	SubComments  []*CommentResponse             `json:"subComments"`
+	IsDigg       bool                           `json:"isDigg"`
+	Relationship relationship_enum.Relationship `json:"relationship"`
 }
 
-func GetCommentTreeV3(id uint) (res *CommentResponse) {
-	return getCommentTreeV3(id, 1)
+func GetCommentTreeV3(id uint, userRelationshipMap map[uint]relationship_enum.Relationship, userDiggMap map[uint]bool) (res *CommentResponse) {
+	return getCommentTreeV3(id, 1, userRelationshipMap, userDiggMap)
 }
-func getCommentTreeV3(id uint, line int) (res *CommentResponse) {
+func getCommentTreeV3(id uint, line int, userRelationshipMap map[uint]relationship_enum.Relationship, userDiggMap map[uint]bool) (res *CommentResponse) {
 	model := &models.Comment{
 		Models: models.Models{ID: id},
 	}
@@ -108,12 +111,14 @@ func getCommentTreeV3(id uint, line int) (res *CommentResponse) {
 		DiggCount:    model.DiggCount + redis_comment.GetCacheDigg(model.ID),
 		ApplyCount:   redis_comment.GetCacheApply(model.ID),
 		SubComments:  make([]*CommentResponse, 0),
+		IsDigg:       userDiggMap[model.ID],
+		Relationship: userRelationshipMap[model.UserID],
 	}
 	if line >= global.Config.Site.Article.CommentLine {
 		return
 	}
 	for _, commentModel := range model.SubCommentList {
-		res.SubComments = append(res.SubComments, getCommentTreeV3(commentModel.ID, line+1))
+		res.SubComments = append(res.SubComments, getCommentTreeV3(commentModel.ID, line+1, userRelationshipMap, userDiggMap))
 	}
 	return
 }
