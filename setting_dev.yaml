@@ -27,7 +27,7 @@ site:
   siteInfo:
     title: 蓝骏瞎说
     logo: /upload/images001/0e55eb8d01877fde53af3734b75372fa.jpg
-    beian: ""
+    beian: 湘ICP备20250210号-5
     mode: 1
   project:
     title: 蓝骏瞎说
@@ -40,9 +40,9 @@ site:
     siteData: ""
     qq: /upload/images001/196eacd31d9c5a02d1b0be1001504e29.jpg
     wechat: /upload/images001/bd421d2e9a42a60c03b7989ff0841f7d.jpeg
-    github: ""
-    gitee: ""
-    bilibili: ""
+    github: https://github.com/
+    gitee: https://gitee.com/
+    bilibili: https://www.bilibili.com/
   login:
     qqLogin: true
     userPwdLogin: true
@@ -50,9 +50,9 @@ site:
     captcha: false
   indexRight:
     list:
-    - title: 关于我们
-      enable: false
     - title: 标签云
+      enable: true
+    - title: 文章推荐
       enable: true
     - title: 作者推荐
       enable: true
@@ -60,7 +60,7 @@ site:
       enable: true
     - title: 意见反馈
       enable: true
-    - title: 文章推荐
+    - title: 关于我们
       enable: true
   article:
     noExamine: false

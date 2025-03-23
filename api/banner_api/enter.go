@@ -16,6 +16,7 @@ type BannerCreateReq struct {
 	Cover string `json:"cover" binding:"required"`
 	Href  string `json:"href"`
 	Show  bool   `json:"show"`
+	Type  int8   `json:"type" binding:"required,oneof=1 2"`
 }
 
 func (BannerApi) BannerCreateView(c *gin.Context) {
@@ -28,6 +29,7 @@ func (BannerApi) BannerCreateView(c *gin.Context) {
 		Cover: cr.Cover,
 		Href:  cr.Href,
 		Show:  cr.Show,
+		Type:  cr.Type,
 	}).Error
 	if err != nil {
 		res.FailWithError(err, c)
@@ -39,12 +41,15 @@ func (BannerApi) BannerCreateView(c *gin.Context) {
 type BannerListReq struct {
 	common.PageInfo
 	Show bool `form:"show"`
+	Type int8 `form:"type"`
 }
 
-func (BannerApi) BannerCreateList(c *gin.Context) {
+func (BannerApi) BannerListView(c *gin.Context) {
 	var cr BannerListReq
+	c.ShouldBindQuery(&cr)
 	list, count, _ := common.ListQuery(models.Banner{
 		Show: cr.Show,
+		Type: cr.Type,
 	}, common.Options{
 		PageInfo: cr.PageInfo,
 	})

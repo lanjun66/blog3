@@ -9,7 +9,7 @@ import (
 
 func BannerRouter(r *gin.RouterGroup) {
 	app := api.APP.BannerApi
-	r.GET("banner", app.BannerCreateList)
+	r.GET("banner", app.BannerListView)
 	r.POST("banner", middleware.AdminMiddleware, app.BannerCreateView)
 	r.PUT("banner/:id", middleware.AdminMiddleware, app.BannerUpdateList)
 	r.DELETE("banner", middleware.AdminMiddleware, app.BannerRemoveList)
