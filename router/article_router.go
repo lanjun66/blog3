@@ -5,6 +5,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"server/api"
 	"server/api/article_api"
+	"server/common"
 	"server/middleware"
 	"server/models"
 )
@@ -39,4 +40,8 @@ func ArticleRouter(r *gin.RouterGroup) {
 
 	r.GET("category/options", middleware.AuthMiddleware, app.CategoryOptionsView)
 	r.GET("article/tags/options", middleware.AuthMiddleware, app.ArticleTagOptionsView)
+
+	r.GET("article/auth_recommend", middleware.BindQueryMiddleware[common.PageInfo], app.AuthRecommendView)
+	r.GET("article/article_recommend", middleware.BindQueryMiddleware[common.PageInfo], app.ArticleRecommendView)
+
 }
