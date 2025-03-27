@@ -27,11 +27,11 @@ type TextSearchResponse struct {
 }
 
 func (SearchApi) TextSearchView(c *gin.Context) {
-	cr := middleware.GetBind[TextSearchRequest](c)
+	var cr = middleware.GetBind[TextSearchRequest](c)
 
 	if global.ESClient == nil { // 服务降级，用户可能未配置es
 		_list, count, _ := common.ListQuery(models.TextModel{}, common.Options{
-			Preloads: []string{"Category", "User"},
+			PageInfo: cr.PageInfo,
 			Likes:    []string{"head", "body"},
 		})
 		var list = make([]TextSearchResponse, 0)

@@ -74,7 +74,6 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 		// 对收藏夹进行加1
 		redis_article.SetCacheCollect(cr.ArticleID, true)
 		go message_service.InsertCollectArticleMessage(model)
-		//global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count + 1"))
 		return
 	}
 	// 取消收藏
@@ -86,17 +85,24 @@ func (ArticleApi) ArticleCollectView(c *gin.Context) {
 	res.OkWithMsg("取消收藏成功", c)
 	// 对收藏夹进行减1
 	redis_article.SetCacheCollect(cr.ArticleID, false)
-	//global.DB.Model(&collectModel).Update("article_count", gorm.Expr("article_count - 1"))
 	return
 }
 
+type ArticleCollectRemoveRequest struct {
+	CollectID     uint   `json:"collectID"`
+	ArticleIDList []uint `json:"articleIDList"`
+}
+
 func (ArticleApi) ArticleCollectPatchRemoveView(c *gin.Context) {
-	var cr = middleware.GetBind[models.RemoveRequest](c)
+	var cr = middleware.GetBind[ArticleCollectRemoveRequest](c)
 	claims := jwts.GetClaims(c)
 	var userCollectList []models.UserArticleCollect
-	global.DB.Find(&userCollectList, "id in ? and user_id = ?", cr.IDList, claims.UserID)
+	global.DB.Find(&userCollectList, "collect_id in ? and article_id in ? and user_id = ?", cr.CollectID, cr.ArticleIDList, claims.UserID)
 	if len(userCollectList) > 0 {
 		global.DB.Delete(&userCollectList)
+		for _, u := range cr.ArticleIDList {
+			redis_article.SetCacheCollect(u, false)
+		}
 	}
 	msg := fmt.Sprintf("批量移除文章%d条", len(userCollectList))
 	res.OkWithMsg(msg, c)
