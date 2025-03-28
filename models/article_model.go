@@ -16,11 +16,11 @@ type Article struct {
 	Title        string             `gorm:"type:varchar(32);not null" json:"title"` // 标题
 	Abstract     string             `gorm:"type:varchar(256)" json:"abstract"`      // 摘要
 	Content      string             `gorm:"type:longtext;not null" json:"content"`  // 正文内容
-	CategoryID   *uint              `json:"categoryID"`                             // 分类ID
+	CategoryID   *uint              `gorm:"index" json:"categoryID"`                // 分类ID
 	Category     *Category          `gorm:"foreignkey:CategoryID" json:"-"`
 	Tags         ctype.List         `gorm:"type:longtext" json:"tags"`       // 标签列表，序列化为JSON
 	Cover        string             `gorm:"type:varchar(256)" json:"cover"`  // 封面地址
-	UserID       uint               `gorm:"not null" json:"userID"`          // 用户ID
+	UserID       uint               `gorm:"index,not null" json:"userID"`    // 用户ID
 	User         User               `gorm:"foreignKey:UserID" json:"-"`      // 用户信息，外键
 	LookCount    int                `gorm:"default:0" json:"lookCount"`      // 观看数量
 	DiggCount    int                `gorm:"default:0" json:"diggCount"`      // 点赞数量

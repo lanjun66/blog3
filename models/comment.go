@@ -4,9 +4,9 @@ package models
 type Comment struct {
 	Models
 	Content        string     `gorm:"size:256" json:"content"`
-	UserID         uint       `json:"userID"`
+	UserID         uint       `gorm:"index" json:"userID"`
 	User           User       `gorm:"foreignKey:UserID" json:"-"`
-	ArticleID      uint       `json:"articleID"`
+	ArticleID      uint       `gorm:"index" json:"articleID"`
 	Article        Article    `gorm:"foreignKey:ArticleID" json:"-"`
 	ParentID       *uint      `json:"parentID"` // 父评论
 	ParentModel    *Comment   `gorm:"foreignKey:ParentID" json:"-"`

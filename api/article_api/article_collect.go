@@ -97,7 +97,7 @@ func (ArticleApi) ArticleCollectPatchRemoveView(c *gin.Context) {
 	var cr = middleware.GetBind[ArticleCollectRemoveRequest](c)
 	claims := jwts.GetClaims(c)
 	var userCollectList []models.UserArticleCollect
-	global.DB.Find(&userCollectList, "collect_id in ? and article_id in ? and user_id = ?", cr.CollectID, cr.ArticleIDList, claims.UserID)
+	global.DB.Find(&userCollectList, "collect_id = ? and article_id in ? and user_id = ?", cr.CollectID, cr.ArticleIDList, claims.UserID)
 	if len(userCollectList) > 0 {
 		global.DB.Delete(&userCollectList)
 		for _, u := range cr.ArticleIDList {
