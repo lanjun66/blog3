@@ -68,8 +68,8 @@ site:
 email:
   domain: smtp.qq.com
   port: 587
-  sendEmail: 3159580352@qq.com
-  authCode: sjglgottiwpkdehg
+  sendEmail: xxxxxxxxxxxxxxxxxxxxxxxx
+  authCode: xxxxxxxxxxxxxxxxxxxxxxxxxxxx
   sendNickName: 不知名帅锅
   ssl: false
   tls: false
@@ -79,17 +79,17 @@ qq:
   redirectUrl: https://xxxxxx
 qiNiu:
   enable: true
-  accessKey: 4xeCBRrfW8Yhi9yBqWqXVvDOiY6tJVA6bI1CD75L
-  secretKey: QlQONGJI4OyJ-5RMfWVgJG18Tqc6FKHTw1DKTG9S
+  accessKey: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  secretKey: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   bucket: jingdiantong
-  uri: http://ssnonbxnw.sabkt.gdipper.com
+  uri: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   region: as0
   prefix: blog3
   size: 3
   expiry: 60
 ai:
   enable: true
-  secretKey: sk-ygYKw8JLx4M4QDEd3jFv9RS9QTtHYZDUiHRAp9ZwpvyFfNV2
+  secretKey: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   nickName: 婧点通
   avatar: /upload/images001/196eacd31d9c5a02d1b0be1001504e29.jpg
   abstract: 嗨喽～我是婧点通，也可以叫我小婧！全站的文章都是我的宝藏哦～想搜哪篇，尽管来问我，绝不让你失望
