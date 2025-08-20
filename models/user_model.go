@@ -1,8 +1,10 @@
 package models
 
 import (
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 	"math"
+	"reflect"
 	"server/models/enum"
 	"time"
 )
@@ -50,6 +52,36 @@ func (u *User) AfterCreate(tx *gorm.DB) (err error) {
 		PublicPrivateChat:    true,
 	}).Error
 	return err
+}
+
+func (u *User) BeforeDelete(tx *gorm.DB) (err error) {
+	var list = []any{
+		Article{},
+		ArticleDigg{},
+		Category{},
+		Collect{},
+		Comment{},
+		CommentDigg{},
+		Log{},
+		UserArticleCollect{},
+		UserArticleWatchHistory{},
+		UserFocus{},
+		UserGlobalNotification{},
+		UserLogin{},
+		UserTopArticle{},
+	}
+	for _, model := range list {
+		count := tx.Delete(&model, "user_id = ?", u.ID).RowsAffected
+		logrus.Infof("删除 %s 成功 %d条", reflect.TypeOf(model).Name(), count)
+	}
+	var chatList []Chat
+	tx.Find(&chatList, "send_user_id = ? or rev_user_id = ?", u.ID, u.ID).Delete(&chatList)
+	logrus.Infof("删除关联对话 %d条", len(chatList))
+
+	var msgList []Message
+	tx.Find(&chatList, "rev_user_id = ?", u.ID).Delete(&msgList)
+	logrus.Infof("删除关联消息 %d条", len(msgList))
+	return nil
 }
 
 type UserConf struct {

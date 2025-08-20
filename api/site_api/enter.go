@@ -220,7 +220,7 @@ func UpdateSite(site conf.Site) error {
 		doc.Find("title").SetText(site.Project.Title)
 	}
 	if site.Project.Icon != "" {
-		selection := doc.Find("link[rel='icon'] ")
+		selection := doc.Find("link[rel='icon']")
 		if selection.Length() > 0 { // 有就修改
 			selection.SetAttr("href", site.Project.Icon)
 		} else { // 没有就创建
